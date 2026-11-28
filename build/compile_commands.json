@@ -1,0 +1,20 @@
+[
+{
+  "directory": "/Users/Teren/UASLP/PROG/build",
+  "command": "/usr/bin/c++  -I/Users/Teren/UASLP/PROG/include -F/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks -g -std=gnu++17 -o CMakeFiles/main.dir/main.cpp.o -c /Users/Teren/UASLP/PROG/main.cpp",
+  "file": "/Users/Teren/UASLP/PROG/main.cpp",
+  "output": "CMakeFiles/main.dir/main.cpp.o"
+},
+{
+  "directory": "/Users/Teren/UASLP/PROG/build",
+  "command": "/usr/bin/cc  -I/Users/Teren/UASLP/PROG/include -F/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks -g -o CMakeFiles/main.dir/glad.c.o -c /Users/Teren/UASLP/PROG/glad.c",
+  "file": "/Users/Teren/UASLP/PROG/glad.c",
+  "output": "CMakeFiles/main.dir/glad.c.o"
+},
+{
+  "directory": "/Users/Teren/UASLP/PROG/build",
+  "command": "/usr/bin/c++  -I/Users/Teren/UASLP/PROG/include -F/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks -g -std=gnu++17 -o CMakeFiles/main.dir/stbImg.cpp.o -c /Users/Teren/UASLP/PROG/stbImg.cpp",
+  "file": "/Users/Teren/UASLP/PROG/stbImg.cpp",
+  "output": "CMakeFiles/main.dir/stbImg.cpp.o"
+}
+]

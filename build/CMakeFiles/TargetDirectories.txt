@@ -1,0 +1,3 @@
+/Users/Teren/UASLP/PROG/build/CMakeFiles/main.dir
+/Users/Teren/UASLP/PROG/build/CMakeFiles/edit_cache.dir
+/Users/Teren/UASLP/PROG/build/CMakeFiles/rebuild_cache.dir
