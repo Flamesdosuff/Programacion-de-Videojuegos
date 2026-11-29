@@ -3,158 +3,175 @@
 
 #include <glad/glad.h>
 #include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
 #include <string>
 #include <vector>
-#include <iostream>
 #include "Shader.h"
-
-using namespace std;
-using namespace glm;
-
-#define MAX_BONE_INFLUENCE 4
 
 struct Vertex
 {
-    // position
-    vec3 Position;
-    // normal
-    vec3 Normal;
-    vec3 Color;
-    // texCoords
-    vec2 TexCoords;
-    // tangent
-    vec3 Tangent;
-    // bitangent
-    vec3 Bitangent;
-    //bone indexes which will influence this vertex
-    int m_BoneIDs[MAX_BONE_INFLUENCE];
-    //weights from each bone
-    float m_Weights[MAX_BONE_INFLUENCE];
-    float useDiffuseTexture;
+    glm::vec3 Position  = glm::vec3(0.0f);
+    glm::vec3 Normal    = glm::vec3(0.0f, 1.0f, 0.0f);
+    glm::vec2 TexCoords = glm::vec2(0.0f);
+    glm::vec4 Color     = glm::vec4(1.0f);
 };
 
-struct Texture {
-    unsigned int id;
-    string type;
-    string path;
+struct PBRMaterial
+{
+    glm::vec4 baseColorFactor = glm::vec4(1.0f);
+    glm::vec3 emissiveFactor  = glm::vec3(0.0f);
+    float metallicFactor      = 0.0f;
+    float roughnessFactor     = 0.7f;
+    unsigned int baseColorTex = 0;
+    unsigned int emissiveTex  = 0;
+    bool alphaBlend           = false;
+    bool doubleSided          = true;
 };
 
-struct Material {
-    vec3 Diffuse;
-    vec3 Specular;
-    vec3 Ambient;
-    float Shininess;
-};
-
-class Mesh {
+class Mesh
+{
 public:
-    // mesh Data
-    vector<Vertex>       vertices;
-    vector<unsigned int> indices;
-    vector<Texture>      textures;
+    std::vector<Vertex>       vertices;
+    std::vector<unsigned int> indices;
+    PBRMaterial               material;
+    std::string               name;
+    unsigned int              VAO = 0;
 
-    unsigned int VAO;
+    Mesh() = default;
 
-    // constructor
-    Mesh(vector<Vertex> vertices, vector<unsigned int> indices, vector<Texture> textures)
+    Mesh(std::vector<Vertex> verts, std::vector<unsigned int> inds, const PBRMaterial& mat, const std::string& meshName = "")
+        : vertices(std::move(verts)), indices(std::move(inds)), material(mat), name(meshName)
     {
-        this->vertices = vertices;
-        this->indices = indices;
-        this->textures = textures;
-
-        // now that we have all the required data, set the vertex buffers and its attribute pointers.
         setupMesh();
     }
 
-    // render the mesh
-    void Draw(Shader& shader)
-    {
-        // bind appropriate textures
-        unsigned int diffuseNr = 1;
-        unsigned int specularNr = 1;
-        unsigned int normalNr = 1;
-        unsigned int heightNr = 1;
-        for (unsigned int i = 0; i < textures.size(); i++)
-        {
-            glActiveTexture(GL_TEXTURE0 + i); // active proper texture unit before binding
-            // retrieve texture number (the N in diffuse_textureN)
-            string number;
-            string name = textures[i].type;
-            if (name == "texture_diffuse")
-                number = to_string(diffuseNr++);
-            else if (name == "texture_specular")
-                number = to_string(specularNr++); // transfer unsigned int to string
-            else if (name == "texture_normal")
-                number = to_string(normalNr++); // transfer unsigned int to string
-            else if (name == "texture_height")
-                number = to_string(heightNr++); // transfer unsigned int to string
+    Mesh(const Mesh&) = delete;
+    Mesh& operator=(const Mesh&) = delete;
 
-            // now set the sampler to the correct texture unit
-            glUniform1i(glGetUniformLocation(shader.ID, (name + number).c_str()), i);
-            // and finally bind the texture
-            glBindTexture(GL_TEXTURE_2D, textures[i].id);
+    Mesh(Mesh&& other) noexcept
+        : vertices(std::move(other.vertices)),
+          indices(std::move(other.indices)),
+          material(other.material),
+          name(std::move(other.name)),
+          VAO(other.VAO),
+          VBO(other.VBO),
+          EBO(other.EBO)
+    {
+        other.VAO = 0;
+        other.VBO = 0;
+        other.EBO = 0;
+    }
+
+    Mesh& operator=(Mesh&& other) noexcept
+    {
+        if (this != &other)
+        {
+            cleanup();
+            vertices = std::move(other.vertices);
+            indices  = std::move(other.indices);
+            material = other.material;
+            name     = std::move(other.name);
+            VAO      = other.VAO;
+            VBO      = other.VBO;
+            EBO      = other.EBO;
+            other.VAO = 0;
+            other.VBO = 0;
+            other.EBO = 0;
+        }
+        return *this;
+    }
+
+    ~Mesh()
+    {
+        cleanup();
+    }
+
+    void Draw(Shader& shader) const
+    {
+        if (VAO == 0 || indices.empty())
+            return;
+
+        shader.setVec4("baseColorFactor", material.baseColorFactor);
+        shader.setVec3("emissiveFactor", material.emissiveFactor);
+        shader.setFloat("metallicFactor", material.metallicFactor);
+        shader.setFloat("roughnessFactor", material.roughnessFactor);
+        shader.setInt("isAlphaBlend", material.alphaBlend ? 1 : 0);
+
+        if (material.baseColorTex != 0)
+        {
+            glActiveTexture(GL_TEXTURE0);
+            glBindTexture(GL_TEXTURE_2D, material.baseColorTex);
+            shader.setInt("baseColorMap", 0);
+            shader.setInt("hasBaseColorMap", 1);
+        }
+        else
+        {
+            shader.setInt("hasBaseColorMap", 0);
         }
 
-        // draw mesh
+        if (material.emissiveTex != 0)
+        {
+            glActiveTexture(GL_TEXTURE1);
+            glBindTexture(GL_TEXTURE_2D, material.emissiveTex);
+            shader.setInt("emissiveMap", 1);
+            shader.setInt("hasEmissiveMap", 1);
+        }
+        else
+        {
+            shader.setInt("hasEmissiveMap", 0);
+        }
+
         glBindVertexArray(VAO);
         glDrawElements(GL_TRIANGLES, static_cast<unsigned int>(indices.size()), GL_UNSIGNED_INT, 0);
         glBindVertexArray(0);
-
-        // always good practice to set everything back to defaults once configured.
         glActiveTexture(GL_TEXTURE0);
     }
 
 private:
-    // render data 
-    unsigned int VBO, EBO;
+    unsigned int VBO = 0;
+    unsigned int EBO = 0;
 
-    // initializes all the buffer objects/arrays
     void setupMesh()
     {
-        // create buffers/arrays
+        if (vertices.empty() || indices.empty())
+            return;
+
         glGenVertexArrays(1, &VAO);
         glGenBuffers(1, &VBO);
         glGenBuffers(1, &EBO);
 
         glBindVertexArray(VAO);
-        // load data into vertex buffers
+
         glBindBuffer(GL_ARRAY_BUFFER, VBO);
-        // A great thing about structs is that their memory layout is sequential for all its items.
-        // The effect is that we can simply pass a pointer to the struct and it translates perfectly to a glm::vec3/2 array which
-        // again translates to 3/2 floats which translates to a byte array.
-        glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(Vertex), &vertices[0], GL_STATIC_DRAW);
+        glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(Vertex), vertices.data(), GL_STATIC_DRAW);
 
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-        glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(unsigned int), &indices[0], GL_STATIC_DRAW);
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(unsigned int), indices.data(), GL_STATIC_DRAW);
 
-        // set the vertex attribute pointers
-        // vertex Positions
+        // 0: Position
         glEnableVertexAttribArray(0);
-        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)0);
-        // vertex normals
+        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, Position));
+
+        // 1: Normal
         glEnableVertexAttribArray(1);
         glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, Normal));
-        // vertex color
-        glEnableVertexAttribArray(2);
-        glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, Color));
-        // vertex texture coords
-        glEnableVertexAttribArray(3);
-        glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, TexCoords));
-        // vertex tangent
-        glEnableVertexAttribArray(4);
-        glVertexAttribPointer(4, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, Tangent));
-        // vertex bitangent
-        glEnableVertexAttribArray(5);
-        glVertexAttribPointer(5, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, Bitangent));
-        // ids
-        glEnableVertexAttribArray(6);
-        glVertexAttribIPointer(6, 4, GL_INT, sizeof(Vertex), (void*)offsetof(Vertex, m_BoneIDs));
 
-        // weights
-        glEnableVertexAttribArray(7);
-        glVertexAttribPointer(7, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, m_Weights));
+        // 2: TexCoords
+        glEnableVertexAttribArray(2);
+        glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, TexCoords));
+
+        // 3: Vertex Color
+        glEnableVertexAttribArray(3);
+        glVertexAttribPointer(3, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, Color));
+
         glBindVertexArray(0);
     }
+
+    void cleanup()
+    {
+        if (EBO != 0) { glDeleteBuffers(1, &EBO); EBO = 0; }
+        if (VBO != 0) { glDeleteBuffers(1, &VBO); VBO = 0; }
+        if (VAO != 0) { glDeleteVertexArrays(1, &VAO); VAO = 0; }
+    }
 };
+
 #endif

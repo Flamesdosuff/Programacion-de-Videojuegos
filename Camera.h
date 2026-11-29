@@ -3,115 +3,110 @@
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
-
-using namespace glm;
-
-enum Camera_Movement {
-    FORWARD,
-    BACKWARD,
-    LEFT,
-    RIGHT
-};
-
-const float YAW = -90.0f;
-const float PITCH = 0.0f;
-const float SPEED = 2.5f;
-const float SENSITIVITY = 0.1f;
-const float ZOOM = 45.0f;
+#include <cmath>
 
 class Camera
 {
 public:
-    vec3 Position;
-    vec3 Front;
-    vec3 Up;
-    vec3 Right;
-    vec3 WorldUp;
-    
+    glm::vec3 Position;
+    glm::vec3 Front;
+    glm::vec3 Up;
+    glm::vec3 Right;
+    glm::vec3 WorldUp;
+
+    // Horizontal (XZ-plane) basis vectors completely decoupled from Pitch
+    glm::vec3 FlatFront;
+    glm::vec3 FlatRight;
+
     float Yaw;
     float Pitch;
-    
-    float MovementSpeed;
+
     float MouseSensitivity;
     float Zoom;
 
-    Camera(vec3 position = vec3(0.0f, 0.0f, 0.0f), vec3 up = vec3(0.0f, 1.0f, 0.0f), float yaw = YAW, float pitch = PITCH) 
-        : Front(vec3(0.0f, 0.0f, -1.0f)), MovementSpeed(SPEED), MouseSensitivity(SENSITIVITY), Zoom(ZOOM)
+    Camera(glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f),
+           glm::vec3 up = glm::vec3(0.0f, 1.0f, 0.0f),
+           float yaw = -90.0f,
+           float pitch = 0.0f)
+        : Position(position),
+          Front(0.0f, 0.0f, -1.0f),
+          Up(0.0f, 1.0f, 0.0f),
+          Right(1.0f, 0.0f, 0.0f),
+          WorldUp(up),
+          FlatFront(0.0f, 0.0f, -1.0f),
+          FlatRight(1.0f, 0.0f, 0.0f),
+          Yaw(yaw),
+          Pitch(pitch),
+          MouseSensitivity(0.11f),
+          Zoom(60.0f)
     {
-        Position = position;
-        WorldUp = up;
-        Yaw = yaw;
-        Pitch = pitch;
         updateCameraVectors();
     }
-    
-    Camera(float posX, float posY, float posZ, float upX, float upY, float upZ, float yaw, float pitch) 
-        : Front(vec3(0.0f, 0.0f, -1.0f)), MovementSpeed(SPEED), MouseSensitivity(SENSITIVITY), Zoom(ZOOM)
+
+    glm::mat4 GetViewMatrix() const
     {
-        Position = vec3(posX, posY, posZ);
-        WorldUp = vec3(upX, upY, upZ);
-        Yaw = yaw;
-        Pitch = pitch;
-        updateCameraVectors();
+        return glm::lookAt(Position, Position + Front, Up);
     }
 
-    mat4 GetViewMatrix()
+    // Pure camera look rotation — never alters player position
+    void ProcessMouseMovement(float xoffset, float yoffset, bool constrainPitch = true)
     {
-        return lookAt(Position, Position + Front, Up);
-    }
-
-    void ProcessKeyboard(Camera_Movement direction, float deltaTime)
-    {
-        float velocity = MovementSpeed * deltaTime;
-        if (direction == FORWARD)
-            Position += Front * velocity;
-        if (direction == BACKWARD)
-            Position -= Front * velocity;
-        if (direction == LEFT)
-            Position -= Right * velocity;
-        if (direction == RIGHT)
-            Position += Right * velocity;
-    }
-
-    void ProcessMouseMovement(float xoffset, float yoffset, GLboolean constrainPitch = true)
-    {
-        xoffset *= MouseSensitivity;
-        yoffset *= MouseSensitivity;
-
-        Yaw += xoffset;
-        Pitch += yoffset;
+        Yaw   += xoffset * MouseSensitivity;
+        Pitch += yoffset * MouseSensitivity;
 
         if (constrainPitch)
         {
-            if (Pitch > 89.0f)
-                Pitch = 89.0f;
-            if (Pitch < -89.0f)
-                Pitch = -89.0f;
+            if (Pitch > 85.0f)  Pitch = 85.0f;
+            if (Pitch < -85.0f) Pitch = -85.0f;
         }
 
         updateCameraVectors();
     }
 
+    void ProcessLookRotation(float yawDeltaDeg, float pitchDeltaDeg)
+    {
+        Yaw   += yawDeltaDeg;
+        Pitch += pitchDeltaDeg;
+        if (Pitch > 85.0f)  Pitch = 85.0f;
+        if (Pitch < -85.0f) Pitch = -85.0f;
+        updateCameraVectors();
+    }
+
+    void SetAngles(float yawDeg, float pitchDeg)
+    {
+        Yaw = yawDeg;
+        Pitch = pitchDeg;
+        if (Pitch > 85.0f)  Pitch = 85.0f;
+        if (Pitch < -85.0f) Pitch = -85.0f;
+        updateCameraVectors();
+    }
+
     void ProcessMouseScroll(float yoffset)
     {
-        Zoom -= (float)yoffset;
-        if (Zoom < 1.0f)
-            Zoom = 1.0f;
-        if (Zoom > 45.0f)
-            Zoom = 45.0f;
+        Zoom -= yoffset * 2.0f;
+        if (Zoom < 35.0f) Zoom = 35.0f;
+        if (Zoom > 75.0f) Zoom = 75.0f;
     }
 
 private:
     void updateCameraVectors()
     {
-        vec3 front;
-        front.x = cos(radians(Yaw)) * cos(radians(Pitch));
-        front.y = sin(radians(Pitch));
-        front.z = sin(radians(Yaw)) * cos(radians(Pitch));
-        Front = normalize(front);
-        
-        Right = normalize(cross(Front, WorldUp)); 
-        Up = normalize(cross(Right, Front));
+        float yawRad   = glm::radians(Yaw);
+        float pitchRad = glm::radians(Pitch);
+
+        glm::vec3 front;
+        front.x = std::cos(yawRad) * std::cos(pitchRad);
+        front.y = std::sin(pitchRad);
+        front.z = std::sin(yawRad) * std::cos(pitchRad);
+        Front = glm::normalize(front);
+
+        Right = glm::normalize(glm::cross(Front, WorldUp));
+        Up    = glm::normalize(glm::cross(Right, Front));
+
+        glm::vec3 flat(std::cos(yawRad), 0.0f, std::sin(yawRad));
+        FlatFront = glm::normalize(flat);
+        FlatRight = glm::normalize(glm::cross(FlatFront, WorldUp));
     }
 };
+
 #endif

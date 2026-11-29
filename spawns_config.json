@@ -1,0 +1,21 @@
+{
+  "targetCount": 5,
+  "playerSpawn": { "x": 4.500, "y": 3.020, "z": 0.800, "yaw": -90.000 },
+  "projectiles": [
+    { "model": "Modelos/objecto1.glb", "name": "Volleyball", "scale": 0.720, "x": 4.300, "y": 3.020, "z": -0.500 },
+    { "model": "Modelos/objecto2.glb", "name": "Football", "scale": 0.700, "x": 5.000, "y": 3.020, "z": -1.200 },
+    { "model": "Modelos/objecto3.glb", "name": "BowlingBall", "scale": 0.720, "x": 4.400, "y": 3.020, "z": -2.000 },
+    { "model": "Modelos/objecto4.glb", "name": "TennisRacket", "scale": 0.520, "x": 5.100, "y": 3.020, "z": -2.700 },
+    { "model": "Modelos/objecto5.glb", "name": "TennisBall", "scale": 1.650, "x": 4.400, "y": 3.020, "z": -3.400 },
+    { "model": "Modelos/objecto6.glb", "name": "BaseballBat", "scale": 0.460, "x": 3.800, "y": 3.020, "z": 1.300 },
+    { "model": "Modelos/objecto7.glb", "name": "SoccerBall", "scale": 0.720, "x": 2.800, "y": 3.020, "z": 1.400 },
+    { "model": "Modelos/objecto8.glb", "name": "Baseball", "scale": 1.600, "x": 4.400, "y": 3.020, "z": -4.300 }
+  ],
+  "targets": [
+    { "x": 4.800, "y": 3.020, "z": -5.800, "yaw": 0.000, "scale": 1.000 },
+    { "x": 4.500, "y": 3.020, "z": -3.000, "yaw": 0.000, "scale": 1.000 },
+    { "x": 1.500, "y": 3.020, "z": -7.200, "yaw": 0.000, "scale": 1.000 },
+    { "x": -1.200, "y": 3.020, "z": -7.200, "yaw": 0.000, "scale": 1.000 },
+    { "x": -3.200, "y": 3.020, "z": -6.200, "yaw": 45.000, "scale": 1.000 }
+  ]
+}
