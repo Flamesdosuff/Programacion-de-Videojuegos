@@ -16,6 +16,8 @@
 			"set_target_properties",
 			"include",
 			"find_package",
+			"add_custom_command",
+			"target_compile_definitions",
 			"include_directories"
 		],
 		"files" : 
@@ -32,13 +34,13 @@
 			{
 				"command" : 0,
 				"file" : 0,
-				"line" : 20,
+				"line" : 16,
 				"parent" : 0
 			},
 			{
 				"command" : 1,
 				"file" : 0,
-				"line" : 9,
+				"line" : 12,
 				"parent" : 0
 			},
 			{
@@ -48,35 +50,59 @@
 				"parent" : 0
 			},
 			{
+				"command" : 2,
+				"file" : 0,
+				"line" : 34,
+				"parent" : 0
+			},
+			{
 				"command" : 5,
 				"file" : 0,
-				"line" : 17,
+				"line" : 19,
 				"parent" : 0
 			},
 			{
 				"file" : 2,
-				"parent" : 4
+				"parent" : 5
 			},
 			{
 				"command" : 4,
 				"file" : 2,
 				"line" : 27,
-				"parent" : 5
+				"parent" : 6
 			},
 			{
 				"file" : 1,
-				"parent" : 6
+				"parent" : 7
 			},
 			{
 				"command" : 3,
 				"file" : 1,
 				"line" : 61,
-				"parent" : 7
+				"parent" : 8
 			},
 			{
 				"command" : 6,
 				"file" : 0,
-				"line" : 7,
+				"line" : 95,
+				"parent" : 0
+			},
+			{
+				"command" : 7,
+				"file" : 0,
+				"line" : 22,
+				"parent" : 0
+			},
+			{
+				"command" : 8,
+				"file" : 0,
+				"line" : 8,
+				"parent" : 0
+			},
+			{
+				"command" : 8,
+				"file" : 0,
+				"line" : 11,
 				"parent" : 0
 			}
 		]
@@ -102,6 +128,13 @@
 					"fragment" : "-g -std=gnu++17"
 				}
 			],
+			"defines" : 
+			[
+				{
+					"backtrace" : 11,
+					"define" : "USE_ASSIMP"
+				}
+			],
 			"frameworks" : 
 			[
 				{
@@ -120,8 +153,12 @@
 			"includes" : 
 			[
 				{
-					"backtrace" : 9,
+					"backtrace" : 12,
 					"path" : "/Users/Teren/UASLP/PROG/include"
+				},
+				{
+					"backtrace" : 13,
+					"path" : "/opt/homebrew/include"
 				}
 			],
 			"language" : "CXX",
@@ -146,6 +183,13 @@
 					"fragment" : "-g"
 				}
 			],
+			"defines" : 
+			[
+				{
+					"backtrace" : 11,
+					"define" : "USE_ASSIMP"
+				}
+			],
 			"frameworks" : 
 			[
 				{
@@ -164,8 +208,12 @@
 			"includes" : 
 			[
 				{
-					"backtrace" : 9,
+					"backtrace" : 12,
 					"path" : "/Users/Teren/UASLP/PROG/include"
+				},
+				{
+					"backtrace" : 13,
+					"path" : "/opt/homebrew/include"
 				}
 			],
 			"language" : "C",
@@ -194,17 +242,22 @@
 				"role" : "libraryPath"
 			},
 			{
-				"fragment" : "-Wl,-rpath,/usr/local/lib",
-				"role" : "libraries"
+				"backtrace" : 2,
+				"fragment" : "-L/opt/homebrew/lib",
+				"role" : "libraryPath"
 			},
 			{
-				"backtrace" : 3,
-				"fragment" : "-lglfw",
+				"fragment" : "-Wl,-rpath,/usr/local/lib -Wl,-rpath,/opt/homebrew/lib",
 				"role" : "libraries"
 			},
 			{
 				"backtrace" : 3,
 				"fragment" : "/usr/local/lib/libassimp.6.0.5.dylib",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 4,
+				"fragment" : "-lglfw",
 				"role" : "libraries"
 			},
 			{
@@ -224,7 +277,7 @@
 				"role" : "libraries"
 			},
 			{
-				"backtrace" : 8,
+				"backtrace" : 9,
 				"fragment" : "/Library/Developer/CommandLineTools/SDKs/MacOSX12.sdk/usr/lib/libz.tbd",
 				"role" : "libraries"
 			}
@@ -235,31 +288,38 @@
 	[
 		{
 			"backtrace" : 3,
-			"fragment" : "glfw"
-		},
-		{
-			"backtrace" : 3,
 			"id" : "assimp::assimp::@6890427a1f51a3e7e1df"
 		},
 		{
-			"backtrace" : 3,
+			"backtrace" : 4,
+			"fragment" : "glfw"
+		},
+		{
+			"backtrace" : 4,
 			"fragment" : "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/Cocoa.framework"
 		},
 		{
-			"backtrace" : 3,
+			"backtrace" : 4,
 			"fragment" : "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/IOKit.framework"
 		},
 		{
-			"backtrace" : 3,
+			"backtrace" : 4,
 			"fragment" : "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/CoreVideo.framework"
 		},
 		{
-			"backtrace" : 3,
+			"backtrace" : 4,
 			"fragment" : "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/OpenGL.framework"
 		}
 	],
 	"name" : "main",
 	"nameOnDisk" : "main",
+	"orderDependencies" : 
+	[
+		{
+			"backtrace" : 10,
+			"id" : "main::@6890427a1f51a3e7e1df"
+		}
+	],
 	"paths" : 
 	{
 		"build" : ".",

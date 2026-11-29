@@ -37,7 +37,6 @@ CMakeFiles/main.dir/main.cpp.o: /Users/Teren/UASLP/PROG/main.cpp \
   /Library/Developer/CommandLineTools/usr/lib/clang/14.0.0/include/stddef.h \
   /Library/Developer/CommandLineTools/usr/lib/clang/14.0.0/include/__stddef_max_align_t.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__nullptr \
-  /Users/Teren/UASLP/PROG/Shader.h \
   /Users/Teren/UASLP/PROG/include/glm/glm.hpp \
   /Users/Teren/UASLP/PROG/include/glm/detail/_fixes.hpp \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/cmath \
@@ -250,7 +249,113 @@ CMakeFiles/main.dir/main.cpp.o: /Users/Teren/UASLP/PROG/main.cpp \
   /Users/Teren/UASLP/PROG/include/glm/vector_relational.hpp \
   /Users/Teren/UASLP/PROG/include/glm/integer.hpp \
   /Users/Teren/UASLP/PROG/include/glm/detail/func_integer.inl \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/string \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/matrix_transform.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../mat4x4.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../vec2.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../vec3.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../vec4.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/matrix_projection.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/../gtc/constants.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/scalar_constants.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/scalar_constants.inl \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/constants.inl \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/../geometric.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/../trigonometric.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/../matrix.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/matrix_projection.inl \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/matrix_clip_space.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/../ext/scalar_constants.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/matrix_clip_space.inl \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/matrix_transform.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/matrix_transform.inl \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/matrix_transform.inl \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../geometric.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../trigonometric.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../matrix.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/type_ptr.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../gtc/quaternion.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../gtc/constants.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../gtc/matrix_transform.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/vector_relational.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/../detail/qualifier.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/vector_relational.inl \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/../vector_relational.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/../common.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/../detail/type_float.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/quaternion_common.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/../ext/quaternion_geometric.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/../exponential.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/../ext/vector_relational.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/quaternion_geometric.inl \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/quaternion_common.inl \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/quaternion_float.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/../detail/type_quat.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/detail/../detail/type_mat3x3.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/detail/../detail/type_mat4x4.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/detail/../detail/type_vec3.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/detail/../detail/type_vec4.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/detail/../ext/vector_relational.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/detail/../ext/quaternion_relational.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/quaternion_relational.inl \
+  /Users/Teren/UASLP/PROG/include/glm/detail/../gtc/constants.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/detail/../gtc/matrix_transform.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/detail/type_quat.inl \
+  /Users/Teren/UASLP/PROG/include/glm/detail/../trigonometric.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/detail/../ext/quaternion_geometric.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/quaternion_float_precision.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/quaternion_double.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/quaternion_double_precision.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/quaternion_relational.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/quaternion_geometric.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/quaternion_trigonometric.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/scalar_constants.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/vector_relational.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/quaternion_trigonometric.inl \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/quaternion_transform.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/quaternion_transform.inl \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../detail/type_mat3x3.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../detail/type_mat4x4.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../detail/type_vec3.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../detail/type_vec4.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/quaternion.inl \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../exponential.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/epsilon.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../detail/setup.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../detail/qualifier.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/epsilon.inl \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../vector_relational.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../common.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../gtc/vec1.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/vector_bool1.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/../detail/type_vec1.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/vector_bool1_precision.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/vector_float1.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/vector_float1_precision.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/vector_double1.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/vector_double1_precision.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/vector_int1.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/vector_int1_sized.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/../ext/vector_int1.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/vector_uint1.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/vector_uint1_sized.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/./ext/../ext/vector_uint1.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../mat2x2.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../mat2x3.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../mat2x4.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../mat3x2.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../mat3x3.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../mat3x4.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../mat4x2.hpp \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/../mat4x3.hpp \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/cstring \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/string.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/string.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_rsize_t.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_errno_t.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_ssize_t.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/strings.h \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/type_ptr.inl \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/algorithm \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__debug \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/iosfwd \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__mbstate_t.h \
@@ -265,7 +370,6 @@ CMakeFiles/main.dir/main.cpp.o: /Users/Teren/UASLP/PROG/main.cpp \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/stdio.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/_ctermid.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_off_t.h \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_ssize_t.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/time.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_clock_t.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_time_t.h \
@@ -278,11 +382,18 @@ CMakeFiles/main.dir/main.cpp.o: /Users/Teren/UASLP/PROG/main.cpp \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/ctype.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/_ctype.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/runetype.h \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__functional_base \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__functional/binary_function.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__bits \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/functional \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__algorithm/search.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__algorithm/comp.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__iterator/iterator_traits.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__iterator/incrementable_traits.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/concepts \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__functional/invoke.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__functional/weak_result_type.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__functional/binary_function.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__functional/unary_function.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__functional_base \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__functional/operations.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__functional/reference_wrapper.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__memory/addressof.h \
@@ -309,23 +420,7 @@ CMakeFiles/main.dir/main.cpp.o: /Users/Teren/UASLP/PROG/main.cpp \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__utility/to_underlying.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/compare \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/initializer_list \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__iterator/wrap_iter.h \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__iterator/iterator_traits.h \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__iterator/incrementable_traits.h \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/concepts \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__iterator/readable_traits.h \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__memory/pointer_traits.h \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/algorithm \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__bits \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/cstring \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/string.h \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/string.h \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_rsize_t.h \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_errno_t.h \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/strings.h \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/functional \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__algorithm/search.h \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__algorithm/comp.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__functional/binary_negate.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__functional/bind_front.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__functional/perfect_forward.h \
@@ -337,6 +432,7 @@ CMakeFiles/main.dir/main.cpp.o: /Users/Teren/UASLP/PROG/main.cpp \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__functional/function.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__memory/allocator_traits.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__memory/construct_at.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__memory/pointer_traits.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__memory/compressed_pair.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__memory/shared_ptr.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__memory/allocation_guard.h \
@@ -405,6 +501,7 @@ CMakeFiles/main.dir/main.cpp.o: /Users/Teren/UASLP/PROG/main.cpp \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__iterator/reverse_access.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__iterator/reverse_iterator.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__iterator/size.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__iterator/wrap_iter.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__memory/temporary_buffer.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__memory/uninitialized_algorithms.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__functional/identity.h \
@@ -507,17 +604,23 @@ CMakeFiles/main.dir/main.cpp.o: /Users/Teren/UASLP/PROG/main.cpp \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__algorithm/transform.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__algorithm/unique_copy.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__algorithm/unique.h \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/cstdio \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/string_view \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__ranges/enable_view.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/iomanip \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__string \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/cstdio \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/cwchar \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/cwctype \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/cctype \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/wctype.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/wctype.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/_types/_wctrans_t.h \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/fstream \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/istream \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/ostream \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/bitset \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__bit_reference \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/string \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/string_view \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__ranges/enable_view.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/ios \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__locale \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/mutex \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__mutex_base \
@@ -537,11 +640,6 @@ CMakeFiles/main.dir/main.cpp.o: /Users/Teren/UASLP/PROG/main.cpp \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/xlocale/_time.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/xlocale/_wchar.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/xlocale/_wctype.h \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/istream \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/ostream \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/bitset \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__bit_reference \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/ios \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/locale \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/streambuf \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/nl_types.h \
@@ -572,110 +670,50 @@ CMakeFiles/main.dir/main.cpp.o: /Users/Teren/UASLP/PROG/main.cpp \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_fsfilcnt_t.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/_types/_nl_item.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__bsd_locale_defaults.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/iostream \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/sstream \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/unordered_map \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__functional/is_transparent.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__hash_table \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__node_handle \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/optional \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/vector \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__split_buffer \
+  /Users/Teren/UASLP/PROG/Shader.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/fstream \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/filesystem \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/stack \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/deque \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__split_buffer \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/iomanip \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/sstream \
-  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/iostream \
-  /Users/Teren/UASLP/PROG/Camera.h \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/matrix_transform.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../mat4x4.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../vec2.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../vec3.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../vec4.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/matrix_projection.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/../gtc/constants.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/scalar_constants.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/scalar_constants.inl \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/constants.inl \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/../geometric.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/../trigonometric.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/../matrix.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/matrix_projection.inl \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/matrix_clip_space.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/../ext/scalar_constants.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/matrix_clip_space.inl \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/matrix_transform.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/matrix_transform.inl \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/matrix_transform.inl \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../geometric.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../trigonometric.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../matrix.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/type_ptr.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../gtc/quaternion.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../gtc/constants.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../gtc/matrix_transform.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/vector_relational.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/../detail/qualifier.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/vector_relational.inl \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/../vector_relational.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/../common.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/../detail/type_float.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/quaternion_common.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/../ext/quaternion_geometric.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/../exponential.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/../ext/vector_relational.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/quaternion_geometric.inl \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/quaternion_common.inl \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/quaternion_float.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/../detail/type_quat.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/detail/../detail/type_mat3x3.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/detail/../detail/type_mat4x4.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/detail/../detail/type_vec3.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/detail/../detail/type_vec4.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/detail/../ext/vector_relational.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/detail/../ext/quaternion_relational.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/quaternion_relational.inl \
-  /Users/Teren/UASLP/PROG/include/glm/detail/../gtc/constants.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/detail/../gtc/matrix_transform.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/detail/type_quat.inl \
-  /Users/Teren/UASLP/PROG/include/glm/detail/../trigonometric.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/detail/../ext/quaternion_geometric.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/quaternion_float_precision.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/quaternion_double.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/quaternion_double_precision.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/quaternion_relational.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/quaternion_geometric.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/quaternion_trigonometric.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/scalar_constants.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/vector_relational.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/quaternion_trigonometric.inl \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/quaternion_transform.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/quaternion_transform.inl \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../detail/type_mat3x3.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../detail/type_mat4x4.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../detail/type_vec3.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../detail/type_vec4.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/quaternion.inl \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../exponential.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/epsilon.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../detail/setup.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../detail/qualifier.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/epsilon.inl \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../vector_relational.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../common.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../gtc/vec1.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/vector_bool1.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/../detail/type_vec1.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/vector_bool1_precision.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/vector_float1.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/vector_float1_precision.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/vector_double1.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/vector_double1_precision.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/vector_int1.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/vector_int1_sized.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/../ext/vector_int1.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/vector_uint1.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../ext/vector_uint1_sized.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/./ext/../ext/vector_uint1.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../mat2x2.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../mat2x3.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../mat2x4.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../mat3x2.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../mat3x3.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../mat3x4.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../mat4x2.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/../mat4x3.hpp \
-  /Users/Teren/UASLP/PROG/include/glm/gtc/type_ptr.inl
+  /Users/Teren/UASLP/PROG/Camera.h /Users/Teren/UASLP/PROG/Mesh.h \
+  /Users/Teren/UASLP/PROG/Model.h \
+  /Users/Teren/UASLP/PROG/include/glm/gtc/quaternion.hpp \
+  /Users/Teren/UASLP/PROG/MiniJson.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/map \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__tree \
+  /Users/Teren/UASLP/PROG/stb_image.h \
+  /usr/local/include/assimp/Importer.hpp \
+  /usr/local/include/assimp/types.h /usr/local/include/assimp/defs.h \
+  /usr/local/include/assimp/config.h /usr/local/include/assimp/vector2.h \
+  /usr/local/include/assimp/vector3.h /usr/local/include/assimp/color4.h \
+  /usr/local/include/assimp/matrix3x3.h \
+  /usr/local/include/assimp/matrix4x4.h \
+  /usr/local/include/assimp/quaternion.h \
+  /usr/local/include/assimp/vector2.inl \
+  /usr/local/include/assimp/vector3.inl \
+  /usr/local/include/assimp/color4.inl \
+  /usr/local/include/assimp/matrix3x3.inl \
+  /usr/local/include/assimp/matrix4x4.inl \
+  /usr/local/include/assimp/MathFunctions.h \
+  /usr/local/include/assimp/quaternion.inl \
+  /usr/local/include/assimp/postprocess.h \
+  /usr/local/include/assimp/scene.h /usr/local/include/assimp/texture.h \
+  /usr/local/include/assimp/./Compiler/pushpack1.h \
+  /usr/local/include/assimp/./Compiler/poppack1.h \
+  /usr/local/include/assimp/mesh.h /usr/local/include/assimp/aabb.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/unordered_set \
+  /usr/local/include/assimp/light.h /usr/local/include/assimp/camera.h \
+  /usr/local/include/assimp/material.h \
+  /usr/local/include/assimp/material.inl \
+  /usr/local/include/assimp/anim.h /usr/local/include/assimp/metadata.h \
+  /Users/Teren/UASLP/PROG/Physics.h \
+  /Users/Teren/UASLP/PROG/SpawnConfig.h

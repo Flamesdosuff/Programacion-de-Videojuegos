@@ -3,15 +3,15 @@
 
 # compile C with /usr/bin/cc
 # compile CXX with /usr/bin/c++
-C_DEFINES = 
+C_DEFINES = -DUSE_ASSIMP
 
-C_INCLUDES = -I/Users/Teren/UASLP/PROG/include -F/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks
+C_INCLUDES = -I/Users/Teren/UASLP/PROG/include -I/opt/homebrew/include -F/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks
 
 C_FLAGS = -g
 
-CXX_DEFINES = 
+CXX_DEFINES = -DUSE_ASSIMP
 
-CXX_INCLUDES = -I/Users/Teren/UASLP/PROG/include -F/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks
+CXX_INCLUDES = -I/Users/Teren/UASLP/PROG/include -I/opt/homebrew/include -F/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks
 
 CXX_FLAGS = -g -std=gnu++17
 
