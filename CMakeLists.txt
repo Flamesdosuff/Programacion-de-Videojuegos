@@ -13,7 +13,7 @@ if(APPLE)
 endif()
 
 # Executable
-add_executable(main main.cpp glad.c stbImg.cpp)
+add_executable(main main.cpp glad.c stbImg.cpp miniaudioImpl.cpp)
 
 # Optional Assimp (native GLB loader in Model.h works even without Assimp)
 find_package(assimp QUIET)
@@ -30,6 +30,9 @@ if(APPLE)
     find_library(IOKIT_FRAMEWORK IOKit)
     find_library(COREVIDEO_FRAMEWORK CoreVideo)
     find_library(OPENGL_FRAMEWORK OpenGL)
+    find_library(COREAUDIO_FRAMEWORK CoreAudio)
+    find_library(AUDIOTOOLBOX_FRAMEWORK AudioToolbox)
+    find_library(COREFOUNDATION_FRAMEWORK CoreFoundation)
 
     target_link_libraries(main
         glfw
@@ -37,14 +40,15 @@ if(APPLE)
         ${IOKIT_FRAMEWORK}
         ${COREVIDEO_FRAMEWORK}
         ${OPENGL_FRAMEWORK}
+        ${COREAUDIO_FRAMEWORK}
+        ${AUDIOTOOLBOX_FRAMEWORK}
+        ${COREFOUNDATION_FRAMEWORK}
     )
 elseif(WIN32)
-    # Try standard CMake config first
     find_package(glfw3 QUIET)
     if(TARGET glfw)
-        target_link_libraries(main glfw opengl32)
+        target_link_libraries(main glfw opengl32 ole32)
     else()
-        # Fallback: search NuGet cache or user-supplied GLFW_ROOT
         set(_GLFW_SEARCH_ROOTS
             "${GLFW_ROOT}"
             "$ENV{USERPROFILE}/.nuget/packages/glfw/3.4.0/build/native"
@@ -66,7 +70,7 @@ elseif(WIN32)
             message(STATUS "Found GLFW include: ${GLFW_INCLUDE_DIR}")
             message(STATUS "Found GLFW lib: ${GLFW_STATIC_LIB}")
             target_include_directories(main PRIVATE ${GLFW_INCLUDE_DIR})
-            target_link_libraries(main ${GLFW_STATIC_LIB} opengl32)
+            target_link_libraries(main ${GLFW_STATIC_LIB} opengl32 ole32)
         else()
             message(FATAL_ERROR "GLFW not found. Install glfw3 or pass -DGLFW_ROOT=<path>")
         endif()
@@ -74,10 +78,10 @@ elseif(WIN32)
 else()
     find_package(glfw3 REQUIRED)
     find_package(OpenGL REQUIRED)
-    target_link_libraries(main glfw OpenGL::GL dl pthread)
+    target_link_libraries(main glfw OpenGL::GL dl pthread m)
 endif()
 
-# Copy Shaders, Modelos, and spawns_config.json to build directory
+# Copy Shaders, Modelos, audio, and spawns_config.json to build directory
 file(GLOB SHADERS "${CMAKE_CURRENT_SOURCE_DIR}/*.vs" "${CMAKE_CURRENT_SOURCE_DIR}/*.fs")
 foreach(SHADER ${SHADERS})
     file(COPY ${SHADER} DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
@@ -85,6 +89,10 @@ endforeach()
 
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Modelos")
     file(COPY "${CMAKE_CURRENT_SOURCE_DIR}/Modelos" DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+endif()
+
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/audio")
+    file(COPY "${CMAKE_CURRENT_SOURCE_DIR}/audio" DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
 endif()
 
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/spawns_config.json")
@@ -103,6 +111,13 @@ add_custom_command(TARGET main POST_BUILD
         "${CMAKE_CURRENT_SOURCE_DIR}/Modelos"
         "$<TARGET_FILE_DIR:main>/Modelos"
 )
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/audio")
+    add_custom_command(TARGET main POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CMAKE_CURRENT_SOURCE_DIR}/audio"
+            "$<TARGET_FILE_DIR:main>/audio"
+    )
+endif()
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/spawns_config.json")
     add_custom_command(TARGET main POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different

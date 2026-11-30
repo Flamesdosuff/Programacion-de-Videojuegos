@@ -10,6 +10,7 @@
 #include <iomanip>
 #include <iostream>
 #include <memory>
+#include <random>
 #include <sstream>
 #include <string>
 #include <unordered_map>
@@ -21,6 +22,8 @@
 #include "Model.h"
 #include "Physics.h"
 #include "SpawnConfig.h"
+#include "Hud2D.h"
+#include "AudioSystem.h"
 
 // ============================================================
 // Global Constants (easily configurable)
@@ -28,19 +31,28 @@
 constexpr unsigned int INIT_WINDOW_W = 1280;
 constexpr unsigned int INIT_WINDOW_H = 720;
 
-constexpr float PLAYER_EYE_HEIGHT   = 0.90f;
-constexpr float PLAYER_RADIUS       = 0.24f;
-constexpr float PLAYER_HEIGHT       = 1.00f;
-constexpr float PLAYER_WALK_SPEED   = 3.40f;
-constexpr float PLAYER_SPRINT_SPEED = 5.00f;
-constexpr float PLAYER_JUMP_SPEED   = 5.60f;
+constexpr float PLAYER_EYE_HEIGHT        = 0.90f;
+constexpr float PLAYER_CROUCH_EYE_HEIGHT = 0.50f;
+constexpr float PLAYER_RADIUS            = 0.24f;
+constexpr float PLAYER_HEIGHT            = 1.00f;
+constexpr float PLAYER_CROUCH_HEIGHT     = 0.58f;
+constexpr float PLAYER_WALK_SPEED        = 3.40f;
+constexpr float PLAYER_CROUCH_SPEED      = 1.85f;
+constexpr float CROUCH_LERP_SPEED        = 10.0f;
 
-constexpr float PICKUP_RANGE        = 2.35f;
-constexpr float HOLD_DISTANCE       = 0.80f;
-constexpr float THROW_SPEED         = 9.80f;
-constexpr float THROW_UPWARD_BOOST  = 1.60f;
-constexpr float PROJECTILE_GRAVITY  = -18.0f;
-constexpr float TARGET_GRAVITY      = -18.0f;
+constexpr float PICKUP_RANGE             = 2.35f;
+constexpr float HOLD_DISTANCE            = 0.80f;
+constexpr float MIN_THROW_SPEED          = 7.80f;
+constexpr float MAX_THROW_SPEED          = 16.80f;
+constexpr float MIN_THROW_UPWARD_BOOST   = 1.35f;
+constexpr float MAX_THROW_UPWARD_BOOST   = 2.25f;
+constexpr float THROW_CHARGE_DURATION    = 1.35f; // seconds to reach 100% charge
+constexpr float CHARGED_SFX_THRESHOLD    = 0.35f;
+
+constexpr float PROJECTILE_GRAVITY       = -18.0f;
+constexpr float TARGET_GRAVITY           = -18.0f;
+constexpr float MOCK_INTERVAL_MIN        = 5.0f;
+constexpr float MOCK_INTERVAL_MAX        = 10.5f;
 
 // ============================================================
 // Runtime Entities
@@ -52,10 +64,10 @@ struct ThrowableEntity
     std::string name;
     Model* model = nullptr;
 
-    glm::vec3 spawnPos  = glm::vec3(0.0f);
-    glm::vec3 position  = glm::vec3(0.0f);
-    glm::vec3 velocity  = glm::vec3(0.0f);
-    glm::vec3 angularVel = glm::vec3(0.0f);
+    glm::vec3 spawnPos    = glm::vec3(0.0f);
+    glm::vec3 position    = glm::vec3(0.0f);
+    glm::vec3 velocity    = glm::vec3(0.0f);
+    glm::vec3 angularVel  = glm::vec3(0.0f);
     glm::vec3 rotationDeg = glm::vec3(0.0f);
 
     float scale  = 0.70f;
@@ -64,8 +76,9 @@ struct ThrowableEntity
     bool isHeld     = false;
     bool isGrounded = false;
     bool wasThrown  = false;
-    float stuckTimer = 0.0f;
-    float rescueFlashTimer = 0.0f;
+    float stuckTimer          = 0.0f;
+    float rescueFlashTimer    = 0.0f;
+    float impactSoundCooldown = 0.0f;
 };
 
 struct TargetEntity
@@ -86,14 +99,17 @@ struct TargetEntity
     glm::vec3 fallAxis = glm::vec3(1.0f, 0.0f, 0.0f);
     float hitFlashTimer = 0.0f;
 
+    // Periodic 3D mocking audio timer
+    float mockTimer = 4.0f;
+
     // Local bounding info (bottom-centered pivot)
-    float halfWidth  = 0.22f;
-    float height     = 0.90f;
-    float halfDepth  = 0.14f;
+    float halfWidth = 0.22f;
+    float height    = 0.90f;
+    float halfDepth = 0.14f;
 };
 
 // ============================================================
-// Simple Procedural 3D Beacon/Diamond & 2D Crosshair
+// Simple Procedural 3D Beacon/Diamond (Victory & Debug markers)
 // ============================================================
 struct PrimitiveMesh
 {
@@ -176,83 +192,6 @@ struct PrimitiveMesh
     }
 };
 
-struct CrosshairRenderer
-{
-    unsigned int shaderProgram = 0;
-    unsigned int VAO = 0, VBO = 0;
-
-    void init()
-    {
-        const char* vsSrc = R"(
-            #version 330 core
-            layout (location = 0) in vec2 aPos;
-            uniform vec2 uScale;
-            void main() {
-                gl_Position = vec4(aPos * uScale, 0.0, 1.0);
-            }
-        )";
-        const char* fsSrc = R"(
-            #version 330 core
-            out vec4 FragColor;
-            uniform vec4 uColor;
-            void main() {
-                FragColor = uColor;
-            }
-        )";
-
-        unsigned int vs = glCreateShader(GL_VERTEX_SHADER);
-        glShaderSource(vs, 1, &vsSrc, nullptr);
-        glCompileShader(vs);
-
-        unsigned int fs = glCreateShader(GL_FRAGMENT_SHADER);
-        glShaderSource(fs, 1, &fsSrc, nullptr);
-        glCompileShader(fs);
-
-        shaderProgram = glCreateProgram();
-        glAttachShader(shaderProgram, vs);
-        glAttachShader(shaderProgram, fs);
-        glLinkProgram(shaderProgram);
-        glDeleteShader(vs);
-        glDeleteShader(fs);
-
-        const float verts[] = {
-            -1.0f,  0.0f,  1.0f,  0.0f,
-             0.0f, -1.0f,  0.0f,  1.0f
-        };
-        glGenVertexArrays(1, &VAO);
-        glGenBuffers(1, &VBO);
-        glBindVertexArray(VAO);
-        glBindBuffer(GL_ARRAY_BUFFER, VBO);
-        glBufferData(GL_ARRAY_BUFFER, sizeof(verts), verts, GL_STATIC_DRAW);
-        glEnableVertexAttribArray(0);
-        glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), (void*)0);
-        glBindVertexArray(0);
-    }
-
-    void draw(int winW, int winH, float pixelSize, const glm::vec4& color) const
-    {
-        if (shaderProgram == 0 || winW <= 0 || winH <= 0) return;
-        glDisable(GL_DEPTH_TEST);
-        glUseProgram(shaderProgram);
-        glUniform2f(glGetUniformLocation(shaderProgram, "uScale"),
-                    pixelSize / static_cast<float>(winW),
-                    pixelSize / static_cast<float>(winH));
-        glUniform4f(glGetUniformLocation(shaderProgram, "uColor"), color.r, color.g, color.b, color.a);
-        glBindVertexArray(VAO);
-        glLineWidth(2.0f);
-        glDrawArrays(GL_LINES, 0, 4);
-        glBindVertexArray(0);
-        glEnable(GL_DEPTH_TEST);
-    }
-
-    void destroy()
-    {
-        if (VBO) { glDeleteBuffers(1, &VBO); VBO = 0; }
-        if (VAO) { glDeleteVertexArrays(1, &VAO); VAO = 0; }
-        if (shaderProgram) { glDeleteProgram(shaderProgram); shaderProgram = 0; }
-    }
-};
-
 // ============================================================
 // Global Game State
 // ============================================================
@@ -262,18 +201,23 @@ int gWindowH = INIT_WINDOW_H;
 Camera gCamera(glm::vec3(4.50f, 3.92f, 0.80f), glm::vec3(0.0f, 1.0f, 0.0f), -90.0f, 0.0f);
 glm::vec3 gPlayerFeetPos(4.50f, 3.02f, 0.80f);
 glm::vec3 gPlayerVelocity(0.0f);
-bool gPlayerGrounded = true;
+bool  gPlayerGrounded     = true;
+bool  gIsCrouching        = false;
+float gCurrentEyeHeight   = PLAYER_EYE_HEIGHT;
+float gCurrentPlayerHeight = PLAYER_HEIGHT;
 
-bool gFirstMouse = true;
-float gLastMouseX = INIT_WINDOW_W * 0.5f;
-float gLastMouseY = INIT_WINDOW_H * 0.5f;
-bool gCursorCaptured = true;
+bool  gFirstMouse     = true;
+float gLastMouseX     = INIT_WINDOW_W * 0.5f;
+float gLastMouseY     = INIT_WINDOW_H * 0.5f;
+bool  gCursorCaptured = true;
 
-// Models & physics
+// Models, physics, HUD, audio
 Model gScenarioModel;
 Model gTargetModel;
 std::unordered_map<std::string, std::unique_ptr<Model>> gProjectileModels;
 SceneCollider gSceneCollider;
+Hud2D gHud;
+AudioSystem gAudio;
 
 // Config & entities
 SpawnsConfig gConfig;
@@ -281,19 +225,28 @@ std::string gConfigWritePath;
 std::vector<ThrowableEntity> gProjectiles;
 std::vector<TargetEntity> gTargets;
 
-int gHeldProjectileIdx = -1;
+int gHeldProjectileIdx  = -1;
 int gAimedProjectileIdx = -1;
 
+// Charge-to-throw state
+bool  gIsChargingThrow       = false;
+float gThrowCharge           = 0.0f; // 0.0 to 1.0
+bool  gFullChargeTriggered   = false;
+bool  gWaitThrowBtnRelease   = false;
+
 // Game progression
-bool gVictory = false;
+bool  gVictory     = false;
 float gVictoryTime = 0.0f;
 
 // Debug spawn registration mode
-bool gDebugMode = false;
-bool gDebugFreeFly = false;
-int gDebugProjSlot = 0;
+bool      gDebugMode     = false;
+bool      gDebugFreeFly  = false;
+int       gDebugProjSlot = 0;
 glm::vec3 gDebugAimPoint(0.0f);
-bool gDebugAimValid = false;
+bool      gDebugAimValid = false;
+
+// RNG for staggered target mocking intervals and variants
+std::mt19937 gRng(1337u);
 
 // Edge-triggered key / mouse trackers
 struct EdgeInput
@@ -321,6 +274,39 @@ struct EdgeInput
 // ============================================================
 // Helper Functions
 // ============================================================
+float randomRange(float minVal, float maxVal)
+{
+    std::uniform_real_distribution<float> dist(minVal, maxVal);
+    return dist(gRng);
+}
+
+int randomInt(int minVal, int maxVal)
+{
+    std::uniform_int_distribution<int> dist(minVal, maxVal);
+    return dist(gRng);
+}
+
+// Compute yaw angle (degrees) so monitoapegar's painted front (-Z local face) looks at targetPos
+float computeFacingYawToPlayer(const glm::vec3& targetPos, const glm::vec3& playerPos)
+{
+    float dx = playerPos.x - targetPos.x;
+    float dz = playerPos.z - targetPos.z;
+    if (dx * dx + dz * dz < 1e-6f)
+        return 0.0f;
+    return glm::degrees(std::atan2(-dx, -dz));
+}
+
+void cancelThrowCharge()
+{
+    if (gIsChargingThrow || gThrowCharge > 0.0f || gFullChargeTriggered)
+    {
+        gIsChargingThrow = false;
+        gThrowCharge = 0.0f;
+        gFullChargeTriggered = false;
+        gAudio.stopChargeSounds();
+    }
+}
+
 Model* getOrLoadProjectileModel(const std::string& path)
 {
     auto it = gProjectileModels.find(path);
@@ -340,17 +326,18 @@ float computeProjectileRadius(const Model* mdl, float scale)
 {
     if (!mdl || !mdl->loaded) return 0.14f;
     glm::vec3 sz = mdl->boundsSize * scale;
-    // Use geometric average of dimensions so elongated objects (bat/racket) still feel balanced
     float avg = (sz.x + sz.y + sz.z) / 3.0f;
     return std::clamp(avg * 0.48f, 0.09f, 0.24f);
 }
 
 void rebuildEntitiesFromConfig(bool resetPlayer = true)
 {
+    cancelThrowCharge();
     gHeldProjectileIdx = -1;
     gAimedProjectileIdx = -1;
     gVictory = false;
     gVictoryTime = 0.0f;
+    gAudio.stopAllEffects();
 
     if (resetPlayer)
     {
@@ -360,8 +347,11 @@ void rebuildEntitiesFromConfig(bool resetPlayer = true)
         if (gSceneCollider.sampleFloorHeight(gPlayerFeetPos.x, gPlayerFeetPos.z, gPlayerFeetPos.y + 0.2f, 0.5f, fy))
             gPlayerFeetPos.y = fy;
         gPlayerVelocity = glm::vec3(0.0f);
+        gIsCrouching = false;
+        gCurrentEyeHeight = PLAYER_EYE_HEIGHT;
+        gCurrentPlayerHeight = PLAYER_HEIGHT;
         gCamera.SetAngles(gConfig.player.yaw, -5.0f);
-        gCamera.Position = gPlayerFeetPos + glm::vec3(0.0f, PLAYER_EYE_HEIGHT, 0.0f);
+        gCamera.Position = gPlayerFeetPos + glm::vec3(0.0f, gCurrentEyeHeight, 0.0f);
     }
 
     // Build throwables
@@ -387,7 +377,7 @@ void rebuildEntitiesFromConfig(bool resetPlayer = true)
         gProjectiles.push_back(e);
     }
 
-    // Build targets (respecting configured targetCount when available, or full targets list)
+    // Build targets
     gTargets.clear();
     size_t numTargets = gConfig.targets.size();
     if (gConfig.targetCount > 0 && static_cast<size_t>(gConfig.targetCount) < numTargets)
@@ -399,8 +389,6 @@ void rebuildEntitiesFromConfig(bool resetPlayer = true)
         TargetEntity t;
         t.id = static_cast<int>(i);
         t.scale = td.scale;
-        t.spawnYaw = td.yaw;
-        t.yaw = td.yaw;
 
         glm::vec3 sp = td.position;
         float fy = sp.y;
@@ -408,6 +396,13 @@ void rebuildEntitiesFromConfig(bool resetPlayer = true)
             sp.y = fy;
         t.spawnPos = glm::vec3(sp.x, fy, sp.z);
         t.position = t.spawnPos;
+
+        // Orient front toward player immediately
+        t.spawnYaw = computeFacingYawToPlayer(t.position, gPlayerFeetPos);
+        t.yaw = t.spawnYaw;
+
+        // Stagger mocking timer per target so they don't all taunt at once
+        t.mockTimer = randomRange(1.8f, 7.5f) + static_cast<float>(i) * 0.9f;
 
         if (gTargetModel.loaded)
         {
@@ -429,6 +424,7 @@ void rescueProjectile(ThrowableEntity& p, const std::string& reason)
     p.isHeld = false;
     p.stuckTimer = 0.0f;
     p.rescueFlashTimer = 1.2f;
+    p.impactSoundCooldown = 0.25f;
     std::cout << "[Rescate] " << p.name << " devuelto a su posicion accesible ("
               << reason << "): (" << p.spawnPos.x << ", " << p.spawnPos.y << ", " << p.spawnPos.z << ")" << std::endl;
 }
@@ -465,9 +461,8 @@ int findBestPickupProjectile()
 
         glm::vec3 dir = toObj / dist;
         float cosAngle = glm::dot(gCamera.Front, dir);
-        if (cosAngle < 0.80f) continue; // ~36 deg cone around crosshair
+        if (cosAngle < 0.80f) continue;
 
-        // Score prefers objects closest to crosshair center and nearest to player
         float score = (1.0f - cosAngle) * 4.5f + dist * 0.35f;
         if (score < bestScore)
         {
@@ -476,38 +471,6 @@ int findBestPickupProjectile()
         }
     }
     return bestIdx;
-}
-
-void printControlsHelp()
-{
-    std::cout << "\n============================================================" << std::endl;
-    std::cout << "  PROYECTO 3D - LANZAMIENTO DE OBJETOS Y FISICAS (.GLB)" << std::endl;
-    std::cout << "============================================================" << std::endl;
-    std::cout << "  MOVIMIENTO Y CAMARA (Primera Persona):" << std::endl;
-    std::cout << "    Mouse / Flechas : Girar camara (independiente del movimiento)" << std::endl;
-    std::cout << "    W / A / S / D   : Desplazarse en el plano XZ (con gravedad)" << std::endl;
-    std::cout << "    Shift           : Correr | Espacio : Saltar" << std::endl;
-    std::cout << "    Rueda Mouse     : Zoom FOV" << std::endl;
-    std::cout << "  MECANICA DE JUEGO:" << std::endl;
-    std::cout << "    E / Click Izq   : Tomar objeto lanzable cercano" << std::endl;
-    std::cout << "    Click Izq / F   : Lanzar objeto en direccion de la camara" << std::endl;
-    std::cout << "    Q / Click Der   : Soltar objeto suavemente" << std::endl;
-    std::cout << "    V               : Rescatar objetos lanzables a su spawn" << std::endl;
-    std::cout << "    R               : Reiniciar partida completa" << std::endl;
-    std::cout << "  MODO DEBUG (Registro de Coordenadas de Spawn):" << std::endl;
-    std::cout << "    F1 o B          : Activar / Desactivar Modo Debug" << std::endl;
-    std::cout << "    1..8 (en Debug) : Elegir ranura objecto1..objecto8" << std::endl;
-    std::cout << "    P    (en Debug) : Registrar spawn de objeto en punto apuntado" << std::endl;
-    std::cout << "    T    (en Debug) : Registrar spawn de objetivo (monitoapegar)" << std::endl;
-    std::cout << "    BackSpace       : Eliminar ultimo objetivo registrado" << std::endl;
-    std::cout << "    U    (en Debug) : Registrar spawn inicial del jugador" << std::endl;
-    std::cout << "    N    (en Debug) : Activar/Desactivar vuelo libre en Debug" << std::endl;
-    std::cout << "    G    (en Debug) : Guardar coordenadas en spawns_config.json" << std::endl;
-    std::cout << "    L    (en Debug) : Recargar spawns_config.json" << std::endl;
-    std::cout << "  OTROS:" << std::endl;
-    std::cout << "    Tab             : Liberar / Capturar cursor del mouse" << std::endl;
-    std::cout << "    Esc             : Salir" << std::endl;
-    std::cout << "============================================================\n" << std::endl;
 }
 
 // ============================================================
@@ -543,12 +506,6 @@ void MouseCallback(GLFWwindow* /*window*/, double xposIn, double yposIn)
     gCamera.ProcessMouseMovement(xoffset, yoffset);
 }
 
-void ScrollCallback(GLFWwindow* /*window*/, double /*xoffset*/, double yoffset)
-{
-    if (!gCursorCaptured) return;
-    gCamera.ProcessMouseScroll(static_cast<float>(yoffset));
-}
-
 // ============================================================
 // Input Processing
 // ============================================================
@@ -565,13 +522,6 @@ void processInput(GLFWwindow* window, float dt)
         gFirstMouse = true;
     }
 
-    // Arrow keys allow camera look rotation even without a mouse
-    const float keyLookSpeed = 95.0f * dt;
-    if (glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS)  gCamera.ProcessLookRotation(-keyLookSpeed, 0.0f);
-    if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS) gCamera.ProcessLookRotation( keyLookSpeed, 0.0f);
-    if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS)    gCamera.ProcessLookRotation(0.0f,  keyLookSpeed);
-    if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS)  gCamera.ProcessLookRotation(0.0f, -keyLookSpeed);
-
     // Toggle Debug Mode (F1 or B)
     if (gInput.keyJustPressed(window, GLFW_KEY_F1) || gInput.keyJustPressed(window, GLFW_KEY_B))
     {
@@ -579,13 +529,11 @@ void processInput(GLFWwindow* window, float dt)
         if (!gDebugMode)
         {
             gDebugFreeFly = false;
-            std::cout << "[DEBUG] Modo Debug DESACTIVADO (juego normal con gravedad y colisiones)." << std::endl;
+            std::cout << "[DEBUG] Modo Debug DESACTIVADO." << std::endl;
         }
         else
         {
-            std::cout << "\n[DEBUG] Modo Debug ACTIVADO." << std::endl;
-            std::cout << "  Apunta al piso y presiona [P] para objeto (" << (gDebugProjSlot + 1) << "/8), "
-                      << "[T] para objetivo monitoapegar, [U] para jugador, [G] para guardar JSON, [N] vuelo libre." << std::endl;
+            std::cout << "[DEBUG] Modo Debug ACTIVADO." << std::endl;
         }
     }
 
@@ -598,6 +546,7 @@ void processInput(GLFWwindow* window, float dt)
     // Manual rescue of throwables (V)
     if (gInput.keyJustPressed(window, GLFW_KEY_V))
     {
+        cancelThrowCharge();
         if (gHeldProjectileIdx != -1)
         {
             gProjectiles[gHeldProjectileIdx].isHeld = false;
@@ -607,14 +556,18 @@ void processInput(GLFWwindow* window, float dt)
             rescueProjectile(p, "rescate manual [V]");
     }
 
-    // Player movement strictly in XZ plane (independent of camera pitch!)
+    // Crouch with Shift (no sprint, no jump, no arrow keys)
+    gIsCrouching = (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS ||
+                    glfwGetKey(window, GLFW_KEY_RIGHT_SHIFT) == GLFW_PRESS);
+
+    // Player movement strictly in XZ plane (WASD only, completely independent of camera Pitch)
     glm::vec3 moveDir(0.0f);
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) moveDir += gCamera.FlatFront;
     if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) moveDir -= gCamera.FlatFront;
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) moveDir += gCamera.FlatRight;
     if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) moveDir -= gCamera.FlatRight;
 
-    float moveSpeed = (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS) ? PLAYER_SPRINT_SPEED : PLAYER_WALK_SPEED;
+    float moveSpeed = gIsCrouching ? PLAYER_CROUCH_SPEED : PLAYER_WALK_SPEED;
 
     if (gDebugMode && gDebugFreeFly)
     {
@@ -623,10 +576,10 @@ void processInput(GLFWwindow* window, float dt)
         if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) flyDir -= gCamera.Front;
         if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) flyDir += gCamera.Right;
         if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) flyDir -= gCamera.Right;
-        if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS) flyDir += glm::vec3(0.0f, 1.0f, 0.0f);
+        if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS)        flyDir += glm::vec3(0.0f, 1.0f, 0.0f);
         if (glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS) flyDir -= glm::vec3(0.0f, 1.0f, 0.0f);
         if (glm::length(flyDir) > 0.001f)
-            gPlayerFeetPos += glm::normalize(flyDir) * (moveSpeed * 1.4f) * dt;
+            gPlayerFeetPos += glm::normalize(flyDir) * (PLAYER_WALK_SPEED * 1.4f) * dt;
         gPlayerVelocity = glm::vec3(0.0f);
     }
     else
@@ -642,25 +595,24 @@ void processInput(GLFWwindow* window, float dt)
             gPlayerVelocity.x = 0.0f;
             gPlayerVelocity.z = 0.0f;
         }
-
-        if (gInput.keyJustPressed(window, GLFW_KEY_SPACE) && gPlayerGrounded)
-        {
-            gPlayerVelocity.y = PLAYER_JUMP_SPEED;
-            gPlayerGrounded = false;
-        }
     }
 
-    // Grab / Throw / Drop mechanics
-    bool pressGrab  = gInput.keyJustPressed(window, GLFW_KEY_E);
-    bool pressThrow = gInput.keyJustPressed(window, GLFW_KEY_F);
-    bool pressDrop  = gInput.keyJustPressed(window, GLFW_KEY_Q);
-    bool leftClick  = gCursorCaptured && gInput.mouseJustPressed(window, GLFW_MOUSE_BUTTON_LEFT);
-    bool rightClick = gCursorCaptured && gInput.mouseJustPressed(window, GLFW_MOUSE_BUTTON_RIGHT);
+    // Grab / Charge-Throw / Drop mechanics
+    bool pressGrab     = gInput.keyJustPressed(window, GLFW_KEY_E);
+    bool pressDrop     = gInput.keyJustPressed(window, GLFW_KEY_Q);
+    bool leftClickJust = gCursorCaptured && gInput.mouseJustPressed(window, GLFW_MOUSE_BUTTON_LEFT);
+    bool rightClick    = gCursorCaptured && gInput.mouseJustPressed(window, GLFW_MOUSE_BUTTON_RIGHT);
+
+    bool throwBtnHeld = (gCursorCaptured && glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS) ||
+                        (glfwGetKey(window, GLFW_KEY_F) == GLFW_PRESS);
+
+    if (gWaitThrowBtnRelease && !throwBtnHeld)
+        gWaitThrowBtnRelease = false;
 
     if (gHeldProjectileIdx == -1)
     {
-        // Try grabbing aimed throwable
-        if (pressGrab || leftClick)
+        cancelThrowCharge();
+        if (pressGrab || leftClickJust)
         {
             int idx = findBestPickupProjectile();
             if (idx != -1)
@@ -672,6 +624,8 @@ void processInput(GLFWwindow* window, float dt)
                 p.velocity = glm::vec3(0.0f);
                 p.angularVel = glm::vec3(0.0f);
                 p.stuckTimer = 0.0f;
+                gWaitThrowBtnRelease = true; // Avoid charging on the same click that picked it up
+                gAudio.playPickup();
                 std::cout << "[Jugador] Tomaste: " << p.name << std::endl;
             }
         }
@@ -679,28 +633,64 @@ void processInput(GLFWwindow* window, float dt)
     else
     {
         auto& held = gProjectiles[gHeldProjectileIdx];
-        if (pressThrow || leftClick)
+
+        // Drop / release gently
+        if (pressDrop || rightClick || pressGrab)
         {
-            // Throw with clear initial velocity along camera aim
-            held.isHeld = false;
-            held.wasThrown = true;
-            held.isGrounded = false;
-            held.stuckTimer = 0.0f;
-            held.velocity = gCamera.Front * THROW_SPEED + glm::vec3(0.0f, THROW_UPWARD_BOOST, 0.0f)
-                          + glm::vec3(gPlayerVelocity.x, 0.0f, gPlayerVelocity.z) * 0.35f;
-            held.angularVel = glm::vec3(260.0f, 140.0f, 90.0f);
-            std::cout << "[Jugador] Lanzaste: " << held.name << std::endl;
-            gHeldProjectileIdx = -1;
-        }
-        else if (pressDrop || rightClick || pressGrab)
-        {
-            // Gently release in front of player
+            cancelThrowCharge();
             held.isHeld = false;
             held.wasThrown = false;
             held.velocity = gCamera.FlatFront * 1.4f + glm::vec3(0.0f, 0.4f, 0.0f);
             held.angularVel = glm::vec3(0.0f);
             std::cout << "[Jugador] Soltaste: " << held.name << std::endl;
             gHeldProjectileIdx = -1;
+        }
+        else if (!gWaitThrowBtnRelease)
+        {
+            if (throwBtnHeld)
+            {
+                if (!gIsChargingThrow)
+                {
+                    gIsChargingThrow = true;
+                    gThrowCharge = 0.0f;
+                    gFullChargeTriggered = false;
+                    gAudio.startCharging();
+                }
+
+                gThrowCharge = std::min(1.0f, gThrowCharge + dt / THROW_CHARGE_DURATION);
+                if (gThrowCharge >= 1.0f && !gFullChargeTriggered)
+                {
+                    gFullChargeTriggered = true;
+                    gAudio.startFullyChargedLoop();
+                }
+            }
+            else if (gIsChargingThrow)
+            {
+                // Released throw button -> launch with charged speed!
+                float charge = gThrowCharge;
+                bool isChargedThrow = (charge >= CHARGED_SFX_THRESHOLD);
+                float throwSpeed = glm::mix(MIN_THROW_SPEED, MAX_THROW_SPEED, charge);
+                float upBoost    = glm::mix(MIN_THROW_UPWARD_BOOST, MAX_THROW_UPWARD_BOOST, charge);
+
+                held.isHeld = false;
+                held.wasThrown = true;
+                held.isGrounded = false;
+                held.stuckTimer = 0.0f;
+                held.impactSoundCooldown = 0.08f;
+                held.velocity = gCamera.Front * throwSpeed
+                              + glm::vec3(0.0f, upBoost, 0.0f)
+                              + glm::vec3(gPlayerVelocity.x, 0.0f, gPlayerVelocity.z) * 0.30f;
+                held.angularVel = glm::vec3(260.0f, 140.0f, 90.0f) * (1.0f + 0.6f * charge);
+
+                gAudio.playThrow(isChargedThrow);
+                std::cout << "[Jugador] Lanzaste: " << held.name
+                          << " (carga=" << static_cast<int>(charge * 100.0f) << "%)" << std::endl;
+
+                gIsChargingThrow = false;
+                gThrowCharge = 0.0f;
+                gFullChargeTriggered = false;
+                gHeldProjectileIdx = -1;
+            }
         }
     }
 
@@ -713,17 +703,15 @@ void processInput(GLFWwindow* window, float dt)
             std::cout << "[DEBUG] Vuelo libre (Noclip): " << (gDebugFreeFly ? "ON" : "OFF") << std::endl;
         }
 
-        // Select projectile slot 1..8
         for (int k = 0; k < 8; ++k)
         {
             if (gInput.keyJustPressed(window, GLFW_KEY_1 + k))
             {
                 gDebugProjSlot = k;
-                std::cout << "[DEBUG] Ranura de proyectil seleccionada: objecto" << (k + 1) << ".glb" << std::endl;
+                std::cout << "[DEBUG] Ranura seleccionada: objecto" << (k + 1) << ".glb" << std::endl;
             }
         }
 
-        // Register projectile spawn at aimed point (P)
         if (gInput.keyJustPressed(window, GLFW_KEY_P))
         {
             glm::vec3 pt = gDebugAimValid ? gDebugAimPoint : gPlayerFeetPos;
@@ -739,17 +727,12 @@ void processInput(GLFWwindow* window, float dt)
             }
         }
 
-        // Register target (monitoapegar) spawn at aimed point (T)
         if (gInput.keyJustPressed(window, GLFW_KEY_T))
         {
             glm::vec3 pt = gDebugAimValid ? gDebugAimPoint : gPlayerFeetPos;
-            // Face the newly placed target toward the player
-            glm::vec2 toPlayer(gPlayerFeetPos.x - pt.x, gPlayerFeetPos.z - pt.z);
-            float yawDeg = glm::degrees(std::atan2(toPlayer.x, toPlayer.y));
+            float yawDeg = computeFacingYawToPlayer(pt, gPlayerFeetPos);
 
-            bool shiftHeld = (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS ||
-                              glfwGetKey(window, GLFW_KEY_RIGHT_SHIFT) == GLFW_PRESS);
-            if (shiftHeld)
+            if (gIsCrouching) // Shift+T resets list
             {
                 gConfig.targets.clear();
                 std::cout << "[DEBUG] Lista de objetivos reiniciada para nuevo registro." << std::endl;
@@ -769,7 +752,6 @@ void processInput(GLFWwindow* window, float dt)
             rebuildEntitiesFromConfig(false);
         }
 
-        // Remove last target (Backspace)
         if (gInput.keyJustPressed(window, GLFW_KEY_BACKSPACE))
         {
             if (gConfig.targets.size() > 1)
@@ -781,7 +763,6 @@ void processInput(GLFWwindow* window, float dt)
             }
         }
 
-        // Register Player Spawn (U)
         if (gInput.keyJustPressed(window, GLFW_KEY_U))
         {
             gConfig.player.position = gPlayerFeetPos;
@@ -792,16 +773,13 @@ void processInput(GLFWwindow* window, float dt)
                       << ", \"z\": " << gPlayerFeetPos.z << ", \"yaw\": " << gCamera.Yaw << " }" << std::endl;
         }
 
-        // Save config to JSON (G)
         if (gInput.keyJustPressed(window, GLFW_KEY_G))
         {
             gConfig.saveToFile(gConfigWritePath);
-            // Also mirror to local working dir if writing to parent path
             if (gConfigWritePath != "spawns_config.json")
                 gConfig.saveToFile("spawns_config.json");
         }
 
-        // Reload config from JSON (L)
         if (gInput.keyJustPressed(window, GLFW_KEY_L))
         {
             std::string p = SpawnsConfig::resolveConfigPathForRead();
@@ -814,37 +792,44 @@ void processInput(GLFWwindow* window, float dt)
 // ============================================================
 // Physics & Gameplay Simulation Step
 // ============================================================
-void updateSimulation(float dt)
+void updateSimulation(float dt, float currentTime)
 {
-    // Clamp dt to keep physics stable on window drag / hiccups
     dt = std::min(dt, 0.05f);
 
-    // 1. Build solid obstacle list for standing targets so player cannot knock them over by walking
+    // 1. Smoothly interpolate crouch eye/collider height
+    float targetEyeH  = gIsCrouching ? PLAYER_CROUCH_EYE_HEIGHT : PLAYER_EYE_HEIGHT;
+    float targetBodyH = gIsCrouching ? PLAYER_CROUCH_HEIGHT : PLAYER_HEIGHT;
+    float crouchT = std::min(1.0f, dt * CROUCH_LERP_SPEED);
+    gCurrentEyeHeight    = glm::mix(gCurrentEyeHeight, targetEyeH, crouchT);
+    gCurrentPlayerHeight = glm::mix(gCurrentPlayerHeight, targetBodyH, crouchT);
+
+    // 2. Build solid obstacle list for standing targets so player cannot knock them over by walking
     std::vector<SolidCylinderObstacle> solidTargets;
     solidTargets.reserve(gTargets.size());
     for (const auto& t : gTargets)
     {
         if (!t.isHit)
-        {
             solidTargets.push_back({ t.position, std::max(t.halfWidth, t.halfDepth) + 0.08f, t.height });
-        }
     }
 
-    // 2. Player physics & collision
+    // 3. Player physics & collision (clamped inside playable courtyard barrier!)
     if (!(gDebugMode && gDebugFreeFly))
     {
         gSceneCollider.resolvePlayer(gPlayerFeetPos, gPlayerVelocity,
-                                     PLAYER_RADIUS, PLAYER_HEIGHT, dt,
+                                     PLAYER_RADIUS, gCurrentPlayerHeight, dt,
                                      solidTargets, gPlayerGrounded);
     }
-    gCamera.Position = gPlayerFeetPos + glm::vec3(0.0f, PLAYER_EYE_HEIGHT, 0.0f);
+    gCamera.Position = gPlayerFeetPos + glm::vec3(0.0f, gCurrentEyeHeight, 0.0f);
 
-    // 3. Update Debug Mode aim raycast marker
+    // Update 3D spatial audio listener every frame
+    gAudio.updateListener(gCamera.Position, gCamera.Front, gCamera.Up);
+
+    // 4. Update Debug Mode aim raycast marker
     if (gDebugMode)
     {
         glm::vec3 hitPos, hitNorm;
         float hitDist = 0.0f;
-        if (gSceneCollider.raycast(gCamera.Position, gCamera.Front, 18.0f, hitPos, hitNorm, hitDist))
+        if (gSceneCollider.raycast(gCamera.Position, gCamera.Front, 25.0f, hitPos, hitNorm, hitDist))
         {
             gDebugAimPoint = hitPos;
             gDebugAimValid = true;
@@ -857,7 +842,7 @@ void updateSimulation(float dt)
         }
     }
 
-    // 4. Update held projectile position smoothly in front of camera
+    // 5. Update held projectile position smoothly in front of camera (with subtle charge shake)
     if (gHeldProjectileIdx != -1)
     {
         auto& held = gProjectiles[gHeldProjectileIdx];
@@ -869,15 +854,24 @@ void updateSimulation(float dt)
             safeHoldDist = std::max(0.32f, wallDist - held.radius - 0.12f);
         }
 
+        glm::vec3 shake(0.0f);
+        if (gIsChargingThrow && gThrowCharge > 0.05f)
+        {
+            float amp = 0.008f * gThrowCharge;
+            shake = gCamera.Right * (std::sin(currentTime * 48.0f) * amp)
+                  + gCamera.Up    * (std::cos(currentTime * 54.0f) * amp);
+        }
+
         glm::vec3 targetHoldPos = gCamera.Position
                                 + gCamera.Front * safeHoldDist
                                 + gCamera.Right * 0.22f
-                                - gCamera.Up * 0.16f;
+                                - gCamera.Up * 0.16f
+                                + shake;
         held.position = glm::mix(held.position, targetHoldPos, std::min(1.0f, dt * 22.0f));
         held.rotationDeg = glm::vec3(0.0f, -gCamera.Yaw - 90.0f, 0.0f);
     }
 
-    // 5. Sub-stepped physics for free projectiles (prevents tunneling through thin targets/walls!)
+    // 6. Sub-stepped physics for free projectiles (NO invisible player barrier!)
     const int subSteps = 3;
     const float subDt = dt / static_cast<float>(subSteps);
 
@@ -885,18 +879,29 @@ void updateSimulation(float dt)
     {
         if (p.rescueFlashTimer > 0.0f)
             p.rescueFlashTimer = std::max(0.0f, p.rescueFlashTimer - dt);
+        if (p.impactSoundCooldown > 0.0f)
+            p.impactSoundCooldown = std::max(0.0f, p.impactSoundCooldown - dt);
 
         if (p.isHeld) continue;
 
         for (int s = 0; s < subSteps; ++s)
         {
             p.velocity.y += PROJECTILE_GRAVITY * subDt;
-            p.velocity *= (1.0f - 0.18f * subDt); // light air drag
+            p.velocity *= (1.0f - 0.16f * subDt);
             p.position += p.velocity * subDt;
 
             bool grounded = false;
-            gSceneCollider.resolveSphere(p.position, p.velocity, p.radius, 0.48f, 0.14f, grounded);
+            float impactSpeed = 0.0f;
+            glm::vec3 impactPos(0.0f);
+            bool hitScene = gSceneCollider.resolveSphere(
+                p.position, p.velocity, p.radius, 0.48f, 0.14f, grounded, &impactSpeed, &impactPos);
             p.isGrounded = grounded;
+
+            if (hitScene && impactSpeed > 1.75f && p.impactSoundCooldown <= 0.0f)
+            {
+                gAudio.playOtherImpact3D(impactPos, impactSpeed / 8.5f);
+                p.impactSoundCooldown = 0.16f;
+            }
 
             if (grounded)
             {
@@ -910,13 +915,12 @@ void updateSimulation(float dt)
             }
             p.rotationDeg += p.angularVel * subDt;
 
-            // Projectile vs Target (monitoapegar) impact check!
+            // Projectile vs Target (monitoapegar) impact check (works inside AND outside barrier!)
             float speed = glm::length(p.velocity);
             if (speed > 1.15f)
             {
                 for (auto& t : gTargets)
                 {
-                    // Transform projectile position into target's yaw-local space for accurate rotated hit detection
                     glm::vec3 rel = p.position - t.position;
                     float cy = std::cos(glm::radians(-t.yaw));
                     float sy = std::sin(glm::radians(-t.yaw));
@@ -937,12 +941,12 @@ void updateSimulation(float dt)
                     if (dist2 < p.radius * p.radius)
                     {
                         glm::vec3 impactDir = glm::normalize(glm::vec3(p.velocity.x, 0.0f, p.velocity.z) + glm::vec3(0.0001f, 0.0f, 0.0f));
+                        glm::vec3 audioPos = t.position + glm::vec3(0.0f, 0.55f, 0.0f);
 
-                        // Bounce projectile back realistically
                         p.velocity = -impactDir * (speed * 0.35f) + glm::vec3(0.0f, 1.8f, 0.0f);
                         p.angularVel += glm::vec3(180.0f, -150.0f, 120.0f);
+                        p.impactSoundCooldown = 0.25f;
 
-                        // Trigger physical reaction on the monitoapegar target!
                         if (!t.isHit)
                         {
                             t.isHit = true;
@@ -950,6 +954,10 @@ void updateSimulation(float dt)
                             t.fallAxis = glm::normalize(glm::cross(glm::vec3(0.0f, 1.0f, 0.0f), impactDir));
                             t.fallSpeedDeg = 220.0f + speed * 26.0f;
                             t.velocity = impactDir * std::clamp(speed * 0.42f, 2.2f, 5.2f) + glm::vec3(0.0f, 1.6f, 0.0f);
+
+                            // Stop target's taunt & play 3D hit + death sounds!
+                            gAudio.stopTargetMocking(t.id);
+                            gAudio.playTargetHit3D(audioPos, true);
 
                             int hits = countKnockedTargets();
                             std::cout << "[IMPACTO!] Derribaste objetivo #" << (t.id + 1)
@@ -959,6 +967,7 @@ void updateSimulation(float dt)
                             {
                                 gVictory = true;
                                 gVictoryTime = 0.0f;
+                                gAudio.playVictory();
                                 std::cout << "\n**************************************************" << std::endl;
                                 std::cout << "  VICTORIA! Has derribado TODOS los objetivos!" << std::endl;
                                 std::cout << "  Presiona [R] para reiniciar la partida." << std::endl;
@@ -967,29 +976,32 @@ void updateSimulation(float dt)
                         }
                         else
                         {
-                            // Even already-hit targets react physically if struck again
                             t.velocity += impactDir * 2.0f + glm::vec3(0.0f, 1.0f, 0.0f);
                             t.hitFlashTimer = 0.7f;
+                            gAudio.playTargetHit3D(audioPos, false);
                         }
                     }
                 }
             }
         }
 
-        // Rescue check: if projectile falls out of bounds, below floor, or gets stuck in an unreachable spot
-        bool outOfBounds = !gSceneCollider.bounds.isInsideXZ(p.position, 0.05f) ||
-                           p.position.y < gSceneCollider.bounds.killFloorY;
-        bool stuckHigh = (p.position.y > gSceneCollider.bounds.maxReachableY && glm::length(p.velocity) < 0.35f);
+        // Rescue check: projectiles fly freely past the player barrier, and only rescue if:
+        // 1) Fallen into outer void, OR
+        // 2) Come to rest in a place inaccessible to the player (outside player barrier or too high)
+        float curSpeed = glm::length(p.velocity);
+        bool fellIntoVoid = gSceneCollider.bounds.isOutsideWorldVoid(p.position);
+        bool restingOutsideBarrier = (!gSceneCollider.bounds.isInsideXZ(p.position, -0.15f) && curSpeed < 0.45f);
+        bool restingTooHigh = (p.position.y > gSceneCollider.bounds.maxReachableY && curSpeed < 0.35f);
 
-        if (outOfBounds)
+        if (fellIntoVoid)
         {
-            rescueProjectile(p, "fuera de limites");
+            rescueProjectile(p, "fuera del escenario");
         }
-        else if (stuckHigh)
+        else if (restingOutsideBarrier || restingTooHigh)
         {
             p.stuckTimer += dt;
-            if (p.stuckTimer > 2.2f)
-                rescueProjectile(p, "ubicacion inaccesible en altura");
+            if (p.stuckTimer > 2.0f)
+                rescueProjectile(p, restingOutsideBarrier ? "inaccesible fuera de barrera" : "inaccesible en altura");
         }
         else
         {
@@ -997,7 +1009,7 @@ void updateSimulation(float dt)
         }
     }
 
-    // 6. Simple projectile-vs-projectile separation so objects don't overlap on the floor
+    // 7. Projectile-vs-projectile separation + impact sound
     for (size_t i = 0; i < gProjectiles.size(); ++i)
     {
         if (gProjectiles[i].isHeld) continue;
@@ -1017,6 +1029,13 @@ void updateSimulation(float dt)
                 float vn = glm::dot(relV, n);
                 if (vn < 0.0f)
                 {
+                    if (-vn > 1.8f && gProjectiles[i].impactSoundCooldown <= 0.0f)
+                    {
+                        glm::vec3 mid = (gProjectiles[i].position + gProjectiles[j].position) * 0.5f;
+                        gAudio.playOtherImpact3D(mid, (-vn) / 8.0f);
+                        gProjectiles[i].impactSoundCooldown = 0.18f;
+                        gProjectiles[j].impactSoundCooldown = 0.18f;
+                    }
                     glm::vec3 imp = n * (vn * 0.65f);
                     gProjectiles[i].velocity += imp;
                     gProjectiles[j].velocity -= imp;
@@ -1025,24 +1044,41 @@ void updateSimulation(float dt)
         }
     }
 
-    // 7. Update targets physical knockdown & floor/wall collision
+    // 8. Update targets: player-facing yaw, periodic 3D mocking audio, and knockdown physics
     for (auto& t : gTargets)
     {
         if (t.hitFlashTimer > 0.0f)
             t.hitFlashTimer = std::max(0.0f, t.hitFlashTimer - dt);
 
-        if (!t.isHit) continue;
+        if (!t.isHit)
+        {
+            // Always orient front toward player (works inside or outside player's barrier!)
+            t.yaw = computeFacingYawToPlayer(t.position, gPlayerFeetPos);
 
-        // Tipping over rotation (falls smoothly onto ground up to ~86 deg with small bounce)
+            // Periodic 3D spatialized mocking (moking1..3)
+            if (!gVictory && !gDebugMode)
+            {
+                t.mockTimer -= dt;
+                if (t.mockTimer <= 0.0f)
+                {
+                    int variant = randomInt(0, 2);
+                    gAudio.playMocking3D(t.id, variant, t.position + glm::vec3(0.0f, 0.72f, 0.0f));
+                    t.mockTimer = randomRange(MOCK_INTERVAL_MIN, MOCK_INTERVAL_MAX);
+                }
+            }
+            continue;
+        }
+
+        // Knockdown rotation
         if (t.fallAngleDeg < 86.0f || std::fabs(t.fallSpeedDeg) > 1.0f)
         {
-            t.fallSpeedDeg += 340.0f * dt; // rotational gravity torque
+            t.fallSpeedDeg += 340.0f * dt;
             t.fallAngleDeg += t.fallSpeedDeg * dt;
             if (t.fallAngleDeg >= 86.0f)
             {
                 t.fallAngleDeg = 86.0f;
                 if (t.fallSpeedDeg > 40.0f)
-                    t.fallSpeedDeg = -t.fallSpeedDeg * 0.22f; // small wood bounce
+                    t.fallSpeedDeg = -t.fallSpeedDeg * 0.22f;
                 else
                     t.fallSpeedDeg = 0.0f;
             }
@@ -1062,7 +1098,7 @@ void updateSimulation(float dt)
         }
     }
 
-    // 8. Highlight aimed pickupable object & update victory timer
+    // 9. Update pickup aim highlight & victory timer
     gAimedProjectileIdx = findBestPickupProjectile();
     if (gVictory)
         gVictoryTime += dt;
@@ -1102,7 +1138,6 @@ void setupSceneLighting(Shader& shader, float timeSec)
 
     if (gVictory)
     {
-        // Celebratory warm golden & vibrant festive lighting on Victory!
         float pulse = 0.5f + 0.5f * std::sin(timeSec * 3.5f);
         shader.setVec3("skyAmbient", glm::vec3(0.45f, 0.42f, 0.28f) + glm::vec3(0.15f * pulse, 0.12f * pulse, 0.04f));
         shader.setVec3("groundAmbient", glm::vec3(0.24f, 0.20f, 0.12f));
@@ -1113,10 +1148,10 @@ void setupSceneLighting(Shader& shader, float timeSec)
         shader.setVec3("dirLight.specular",  glm::vec3(1.00f, 0.90f, 0.55f));
 
         const glm::vec3 colors[4] = {
-            { 1.8f, 1.35f, 0.2f }, // gold
-            { 0.2f, 1.65f, 0.7f }, // emerald
-            { 0.3f, 1.15f, 1.9f }, // sky cyan
-            { 1.7f, 0.65f, 0.3f }  // warm amber
+            { 1.8f, 1.35f, 0.2f },
+            { 0.2f, 1.65f, 0.7f },
+            { 0.3f, 1.15f, 1.9f },
+            { 1.7f, 0.65f, 0.3f }
         };
         for (int i = 0; i < 4; ++i)
         {
@@ -1135,7 +1170,6 @@ void setupSceneLighting(Shader& shader, float timeSec)
     }
     else
     {
-        // Bright, natural desert daylight + warm courtyard lantern accents
         shader.setVec3("skyAmbient", glm::vec3(0.36f, 0.42f, 0.52f));
         shader.setVec3("groundAmbient", glm::vec3(0.26f, 0.19f, 0.13f));
 
@@ -1144,12 +1178,11 @@ void setupSceneLighting(Shader& shader, float timeSec)
         shader.setVec3("dirLight.diffuse",   glm::vec3(1.15f, 1.05f, 0.90f));
         shader.setVec3("dirLight.specular",  glm::vec3(0.75f, 0.70f, 0.60f));
 
-        // 2 warm courtyard fill lights so every corner of modeloEcenario looks rich and vivid
         const glm::vec3 lanternPos[4] = {
-            { 4.5f, 5.2f, -2.5f },
-            { 0.5f, 5.2f, -6.8f },
+            {  4.5f, 5.2f, -2.5f },
+            {  0.5f, 5.2f, -6.8f },
             { -2.8f, 5.0f, -2.5f },
-            { 2.5f, 4.8f,  1.2f }
+            {  2.5f, 4.8f,  1.2f }
         };
         for (int i = 0; i < 4; ++i)
         {
@@ -1166,38 +1199,50 @@ void setupSceneLighting(Shader& shader, float timeSec)
     }
 }
 
-void updateWindowTitle(GLFWwindow* window)
+void renderHudOverlay(float /*currentFrame*/)
 {
-    static double lastUpdate = 0.0;
-    double now = glfwGetTime();
-    if (now - lastUpdate < 0.12) return;
-    lastUpdate = now;
+    gHud.begin(gWindowW, gWindowH);
 
-    std::ostringstream ss;
-    ss << std::fixed << std::setprecision(2);
+    // Top-Left: ONLY the numeric objective counter (X/Y) without any background box
+    int hits = countKnockedTargets();
+    int total = static_cast<int>(gTargets.size());
+    std::string counterText = std::to_string(hits) + "/" + std::to_string(total);
+
+    glm::vec4 counterCol = gVictory ? glm::vec4(1.0f, 0.90f, 0.25f, 1.0f) : glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
+    gHud.drawText(24.0f, 20.0f, counterText, 48.0f, counterCol);
+
+    // Center Crosshair (no charge bar; 3D animation handles charge feedback)
+    glm::vec4 crossCol(1.0f, 1.0f, 1.0f, 0.90f);
+    float crossHalf = 8.0f;
     if (gVictory)
     {
-        ss << "*** VICTORIA! (" << countKnockedTargets() << "/" << gTargets.size()
-           << " objetivos derribados) *** Presiona [R] para reiniciar";
+        crossCol = glm::vec4(1.0f, 0.88f, 0.20f, 1.0f);
+        crossHalf = 10.0f;
     }
     else if (gDebugMode)
     {
-        ss << "[MODO DEBUG" << (gDebugFreeFly ? " - FLY" : "") << "] "
-           << "Jug:(" << gPlayerFeetPos.x << "," << gPlayerFeetPos.y << "," << gPlayerFeetPos.z << ") "
-           << "Aim:(" << gDebugAimPoint.x << "," << gDebugAimPoint.y << "," << gDebugAimPoint.z << ") | "
-           << "Slot:[objecto" << (gDebugProjSlot + 1) << "] [P]Obj [T]Monito [U]Jug [G]Guardar [F1/B]Salir";
+        crossCol = glm::vec4(0.15f, 0.95f, 1.0f, 1.0f);
+        crossHalf = 10.0f;
     }
-    else
+    else if (gIsChargingThrow)
     {
-        ss << "Proyecto 3D | Objetivos: " << countKnockedTargets() << "/" << gTargets.size();
-        if (gHeldProjectileIdx != -1)
-            ss << " | En mano: " << gProjectiles[gHeldProjectileIdx].name << " ([Click/F] Lanzar [Q] Soltar)";
-        else if (gAimedProjectileIdx != -1)
-            ss << " | Apuntando: " << gProjectiles[gAimedProjectileIdx].name << " ([E/Click] Tomar)";
-        else
-            ss << " | [WASD] Mover [E/Click] Tomar/Lanzar [R] Reiniciar [F1/B] Debug";
+        crossCol = (gThrowCharge >= 1.0f) ? glm::vec4(0.25f, 0.72f, 1.0f, 1.0f)
+                                          : glm::vec4(1.0f, 0.90f, 0.15f, 1.0f);
+        crossHalf = 9.0f + 4.0f * gThrowCharge;
     }
-    glfwSetWindowTitle(window, ss.str().c_str());
+    else if (gHeldProjectileIdx != -1)
+    {
+        crossCol = glm::vec4(1.0f, 0.82f, 0.30f, 0.95f);
+        crossHalf = 9.0f;
+    }
+    else if (gAimedProjectileIdx != -1)
+    {
+        crossCol = glm::vec4(0.25f, 1.0f, 0.38f, 1.0f);
+        crossHalf = 11.0f;
+    }
+    gHud.drawCrosshair(crossHalf, 2.0f, crossCol);
+
+    gHud.end();
 }
 
 // ============================================================
@@ -1219,7 +1264,8 @@ int main()
     glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
 #endif
 
-    GLFWwindow* window = glfwCreateWindow(INIT_WINDOW_W, INIT_WINDOW_H, "Proyecto 3D - Cargando modelos...", nullptr, nullptr);
+    // Clean window title with NO controls text
+    GLFWwindow* window = glfwCreateWindow(INIT_WINDOW_W, INIT_WINDOW_H, "Proyecto 3D", nullptr, nullptr);
     if (!window)
     {
         std::cerr << "Error al crear la ventana GLFW" << std::endl;
@@ -1228,7 +1274,7 @@ int main()
     }
 
     glfwMakeContextCurrent(window);
-    glfwSwapInterval(1); // VSync
+    glfwSwapInterval(1);
 
     if (!gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress)))
     {
@@ -1239,16 +1285,14 @@ int main()
 
     glfwSetFramebufferSizeCallback(window, FramebufferSizeCallback);
     glfwSetCursorPosCallback(window, MouseCallback);
-    glfwSetScrollCallback(window, ScrollCallback);
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_MULTISAMPLE);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    glDisable(GL_CULL_FACE); // Respect double-sided GLB materials cleanly
+    glDisable(GL_CULL_FACE);
 
-    // Resolve shader paths robustly from root or build/
     std::string vsPath = Model::resolveFilePath("VertexShader.vs");
     std::string fsPath = Model::resolveFilePath("FragmentShader.fs");
     if (vsPath.empty() || fsPath.empty())
@@ -1259,17 +1303,22 @@ int main()
     }
     Shader shader(vsPath.c_str(), fsPath.c_str());
 
+    // Initialize 3D audio engine & start looping background music
+    gAudio.init();
+    gAudio.startBackgroundMusic();
+
     // Load 3D GLB scenario with full triangle collision mesh
     std::cout << "[Init] Cargando escenario Modelos/modeloEcenario.glb ..." << std::endl;
     if (!gScenarioModel.load("Modelos/modeloEcenario.glb", ModelPivotMode::None, true))
     {
         std::cerr << "ERROR CRITICO: No se pudo cargar Modelos/modeloEcenario.glb" << std::endl;
+        gAudio.shutdown();
         glfwTerminate();
         return -1;
     }
     gSceneCollider.build(gScenarioModel.collisionTriangles, 0.5f);
 
-    // Load target model (monitoapegar.glb) with bottom-centered pivot for clean knockdown tipping
+    // Load target model (monitoapegar.glb)
     std::cout << "[Init] Cargando objetivo Modelos/monitoapegar.glb ..." << std::endl;
     gTargetModel.load("Modelos/monitoapegar.glb", ModelPivotMode::BottomCenterXZ, false);
 
@@ -1287,17 +1336,12 @@ int main()
         gConfig.saveToFile(gConfigWritePath);
     }
 
-    // Preload all throwables & build entities
     rebuildEntitiesFromConfig(true);
 
-    // Procedural helpers (debug aim beacon, victory trophy, crosshair)
     PrimitiveMesh beaconMesh;
     beaconMesh.createOctahedron();
 
-    CrosshairRenderer crosshair;
-    crosshair.init();
-
-    printControlsHelp();
+    gHud.init();
 
     float lastFrame = static_cast<float>(glfwGetTime());
 
@@ -1308,10 +1352,8 @@ int main()
         lastFrame = currentFrame;
 
         processInput(window, dt);
-        updateSimulation(dt);
-        updateWindowTitle(window);
+        updateSimulation(dt, currentFrame);
 
-        // Sky color (transitions to vibrant celebratory sunset gold on Victory!)
         if (gVictory)
         {
             float p = 0.5f + 0.5f * std::sin(gVictoryTime * 2.2f);
@@ -1330,7 +1372,7 @@ int main()
         shader.use();
 
         glm::mat4 view = gCamera.GetViewMatrix();
-        glm::mat4 projection = glm::perspective(glm::radians(gCamera.Zoom),
+        glm::mat4 projection = glm::perspective(glm::radians(gCamera.Fov),
                                                 static_cast<float>(gWindowW) / static_cast<float>(gWindowH),
                                                 0.06f, 120.0f);
         shader.setMat4("view", view);
@@ -1355,7 +1397,6 @@ int main()
 
             if (gVictory)
             {
-                // Celebratory hover, spin, scale pulse & golden shimmer
                 float wave = std::sin(gVictoryTime * 4.0f + t.id * 1.1f);
                 drawPos.y += 0.28f + 0.10f * wave;
                 drawScale *= (1.08f + 0.08f * wave);
@@ -1365,7 +1406,7 @@ int main()
             }
             else if (t.isHit)
             {
-                tint = glm::vec3(0.65f, 1.05f, 0.72f); // Clear green-tinted knocked state
+                tint = glm::vec3(0.65f, 1.05f, 0.72f);
                 if (t.hitFlashTimer > 0.0f)
                 {
                     float f = t.hitFlashTimer / 1.5f;
@@ -1390,7 +1431,7 @@ int main()
             gTargetModel.Draw(shader);
         }
 
-        // 3. Draw Throwable Projectiles (objecto1..objecto8)
+        // 3. Draw Throwable Projectiles (objecto1..objecto8) with Yellow -> Blue charge glow & scale
         for (const auto& p : gProjectiles)
         {
             if (!p.model || !p.model->loaded) continue;
@@ -1401,9 +1442,26 @@ int main()
             glm::vec3 tint(1.0f);
             glm::vec3 glow(0.0f);
 
-            if (p.id == gAimedProjectileIdx && !p.isHeld)
+            if (p.isHeld && gIsChargingThrow)
             {
-                // Highlight when in pickup range & crosshair is aiming at it
+                if (gThrowCharge >= 1.0f)
+                {
+                    // 100% charged: larger pulsing size + bright BLUE glow!
+                    float pulse = 0.5f + 0.5f * std::sin(currentFrame * 14.0f);
+                    drawScale *= (1.24f + 0.04f * pulse);
+                    tint = glm::vec3(0.55f, 0.88f, 1.45f);
+                    glow = glm::vec3(0.06f, 0.45f, 1.15f) * (0.78f + 0.22f * pulse);
+                }
+                else
+                {
+                    // Charging (0% -> 99%): grows slightly + glows YELLOW!
+                    drawScale *= (1.0f + 0.22f * gThrowCharge);
+                    tint = glm::mix(glm::vec3(1.0f), glm::vec3(1.30f, 1.22f, 0.42f), gThrowCharge);
+                    glow = glm::vec3(0.95f, 0.82f, 0.05f) * (0.30f + 0.70f * gThrowCharge);
+                }
+            }
+            else if (p.id == gAimedProjectileIdx && !p.isHeld)
+            {
                 float pulse = 0.5f + 0.5f * std::sin(currentFrame * 7.0f);
                 tint = glm::vec3(1.15f, 1.20f, 1.05f);
                 glow = glm::vec3(0.18f, 0.45f, 0.18f) * (0.5f + 0.5f * pulse);
@@ -1430,7 +1488,7 @@ int main()
             p.model->Draw(shader);
         }
 
-        // 4. Victory 3D Visual Celebration Monument (floating golden star beacons over courtyard)
+        // 4. Victory 3D Celebration Beacons
         if (gVictory)
         {
             for (int i = 0; i < 5; ++i)
@@ -1456,7 +1514,6 @@ int main()
         // 5. Debug Mode 3D Placement Marker & Existing Spawn Pins
         if (gDebugMode)
         {
-            // Live aim marker
             float pulse = 0.5f + 0.5f * std::sin(currentFrame * 6.0f);
             glm::mat4 m(1.0f);
             m = glm::translate(m, gDebugAimPoint + glm::vec3(0.0f, 0.18f + 0.05f * pulse, 0.0f));
@@ -1466,7 +1523,6 @@ int main()
                                     glm::vec4(0.1f, 0.95f, 1.0f, 1.0f),
                                     glm::vec3(0.1f, 0.75f, 0.9f));
 
-            // Pins above target spawns (red/orange) and projectile spawns (green)
             for (const auto& t : gTargets)
             {
                 glm::mat4 tm(1.0f);
@@ -1487,37 +1543,16 @@ int main()
             }
         }
 
-        // 6. Draw 2D Screen-Space Crosshair
-        glm::vec4 crossCol(1.0f, 1.0f, 1.0f, 0.9f);
-        float crossPx = 12.0f;
-        if (gVictory)
-        {
-            crossCol = glm::vec4(1.0f, 0.88f, 0.2f, 1.0f);
-            crossPx = 16.0f;
-        }
-        else if (gDebugMode)
-        {
-            crossCol = glm::vec4(0.15f, 0.95f, 1.0f, 1.0f);
-            crossPx = 15.0f;
-        }
-        else if (gHeldProjectileIdx != -1)
-        {
-            crossCol = glm::vec4(1.0f, 0.78f, 0.22f, 0.95f);
-            crossPx = 14.0f;
-        }
-        else if (gAimedProjectileIdx != -1)
-        {
-            crossCol = glm::vec4(0.25f, 1.0f, 0.35f, 1.0f);
-            crossPx = 18.0f;
-        }
-        crosshair.draw(gWindowW, gWindowH, crossPx, crossCol);
+        // 6. 2D HUD Overlay (Objective X/Y counter, Controls, Crosshair, Charge bar)
+        renderHudOverlay(currentFrame);
 
         glfwSwapBuffers(window);
         glfwPollEvents();
     }
 
     beaconMesh.destroy();
-    crosshair.destroy();
+    gHud.destroy();
+    gAudio.shutdown();
     glfwTerminate();
     return 0;
 }

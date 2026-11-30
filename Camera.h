@@ -22,7 +22,7 @@ public:
     float Pitch;
 
     float MouseSensitivity;
-    float Zoom;
+    float Fov;
 
     Camera(glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f),
            glm::vec3 up = glm::vec3(0.0f, 1.0f, 0.0f),
@@ -38,7 +38,7 @@ public:
           Yaw(yaw),
           Pitch(pitch),
           MouseSensitivity(0.11f),
-          Zoom(60.0f)
+          Fov(60.0f)
     {
         updateCameraVectors();
     }
@@ -48,7 +48,7 @@ public:
         return glm::lookAt(Position, Position + Front, Up);
     }
 
-    // Pure camera look rotation — never alters player position
+    // Pure mouse look rotation — never alters player position or FOV
     void ProcessMouseMovement(float xoffset, float yoffset, bool constrainPitch = true)
     {
         Yaw   += xoffset * MouseSensitivity;
@@ -63,15 +63,6 @@ public:
         updateCameraVectors();
     }
 
-    void ProcessLookRotation(float yawDeltaDeg, float pitchDeltaDeg)
-    {
-        Yaw   += yawDeltaDeg;
-        Pitch += pitchDeltaDeg;
-        if (Pitch > 85.0f)  Pitch = 85.0f;
-        if (Pitch < -85.0f) Pitch = -85.0f;
-        updateCameraVectors();
-    }
-
     void SetAngles(float yawDeg, float pitchDeg)
     {
         Yaw = yawDeg;
@@ -79,13 +70,6 @@ public:
         if (Pitch > 85.0f)  Pitch = 85.0f;
         if (Pitch < -85.0f) Pitch = -85.0f;
         updateCameraVectors();
-    }
-
-    void ProcessMouseScroll(float yoffset)
-    {
-        Zoom -= yoffset * 2.0f;
-        if (Zoom < 35.0f) Zoom = 35.0f;
-        if (Zoom > 75.0f) Zoom = 75.0f;
     }
 
 private:

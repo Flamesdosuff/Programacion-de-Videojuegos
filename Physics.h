@@ -18,13 +18,26 @@ struct PlayableBounds
     float minZ = -7.72f;
     float maxZ =  1.72f;
     float floorBaseY    = 3.00f;
-    float killFloorY    = 2.20f;
+    float killFloorY    = 0.80f;
     float maxReachableY = 4.35f; // Above this, a resting projectile is unreachable by the player
+
+    // Outer scenario safety void limits (projectiles fly freely past the player barrier up to here)
+    float worldMinX = -15.0f;
+    float worldMaxX =  15.0f;
+    float worldMinZ = -18.0f;
+    float worldMaxZ =  18.0f;
 
     bool isInsideXZ(const glm::vec3& p, float margin = 0.0f) const
     {
         return (p.x >= minX + margin && p.x <= maxX - margin &&
                 p.z >= minZ + margin && p.z <= maxZ - margin);
+    }
+
+    bool isOutsideWorldVoid(const glm::vec3& p) const
+    {
+        return (p.x < worldMinX || p.x > worldMaxX ||
+                p.z < worldMinZ || p.z > worldMaxZ ||
+                p.y < killFloorY);
     }
 
     void clampXZ(glm::vec3& p, float margin = 0.0f) const
@@ -279,12 +292,16 @@ public:
         return found;
     }
 
-    // Resolve sphere collision against scene triangles + playable courtyard walls
+    // Resolve sphere collision ONLY against actual 3D scene triangles (NO invisible player barrier!)
+    // Reports max impact normal speed and contact position for 3D impact audio.
     bool resolveSphere(glm::vec3& center, glm::vec3& velocity, float radius,
-                       float restitution, float groundFriction, bool& outGrounded)
+                       float restitution, float groundFriction, bool& outGrounded,
+                       float* outImpactSpeed = nullptr, glm::vec3* outImpactPos = nullptr)
     {
         outGrounded = false;
         bool collided = false;
+        float maxImpact = 0.0f;
+        glm::vec3 bestContact = center;
 
         if (!tris.empty() && m_gridW > 0)
         {
@@ -329,7 +346,14 @@ public:
                                 float vn = glm::dot(velocity, n);
                                 if (vn < 0.0f)
                                 {
-                                    float bounce = (std::fabs(vn) < 0.45f) ? 0.0f : restitution;
+                                    float impactSpd = -vn;
+                                    if (impactSpd > maxImpact)
+                                    {
+                                        maxImpact = impactSpd;
+                                        bestContact = closest;
+                                    }
+
+                                    float bounce = (impactSpd < 0.45f) ? 0.0f : restitution;
                                     velocity -= (1.0f + bounce) * vn * n;
 
                                     if (n.y > 0.55f)
@@ -349,49 +373,32 @@ public:
             }
         }
 
-        // Enforce invisible perimeter safety walls aligned with the closed fence
-        if (center.x < bounds.minX + radius)
+        // Fallback floor contact if fast projectile slightly penetrates ground mesh
+        float fy = 0.0f;
+        if (sampleFloorHeight(center.x, center.z, center.y, 0.35f, fy))
         {
-            center.x = bounds.minX + radius;
-            if (velocity.x < 0.0f) velocity.x = -velocity.x * restitution;
-            collided = true;
-        }
-        else if (center.x > bounds.maxX - radius)
-        {
-            center.x = bounds.maxX - radius;
-            if (velocity.x > 0.0f) velocity.x = -velocity.x * restitution;
-            collided = true;
-        }
-
-        if (center.z < bounds.minZ + radius)
-        {
-            center.z = bounds.minZ + radius;
-            if (velocity.z < 0.0f) velocity.z = -velocity.z * restitution;
-            collided = true;
-        }
-        else if (center.z > bounds.maxZ - radius)
-        {
-            center.z = bounds.maxZ - radius;
-            if (velocity.z > 0.0f) velocity.z = -velocity.z * restitution;
-            collided = true;
-        }
-
-        // Fallback safety floor
-        if (center.y < bounds.floorBaseY + radius - 0.08f)
-        {
-            float fy = bounds.floorBaseY;
-            if (sampleFloorHeight(center.x, center.z, center.y, 0.3f, fy))
+            if (center.y < fy + radius)
             {
-                if (center.y < fy + radius)
+                center.y = fy + radius;
+                if (velocity.y < 0.0f)
                 {
-                    center.y = fy + radius;
-                    if (velocity.y < 0.0f) velocity.y = -velocity.y * restitution;
-                    outGrounded = true;
-                    collided = true;
+                    float impactSpd = -velocity.y;
+                    if (impactSpd > maxImpact)
+                    {
+                        maxImpact = impactSpd;
+                        bestContact = glm::vec3(center.x, fy, center.z);
+                    }
+                    velocity.y = (impactSpd < 0.45f) ? 0.0f : (-velocity.y * restitution);
+                    velocity.x *= (1.0f - groundFriction);
+                    velocity.z *= (1.0f - groundFriction);
                 }
+                outGrounded = true;
+                collided = true;
             }
         }
 
+        if (outImpactSpeed) *outImpactSpeed = maxImpact;
+        if (outImpactPos)   *outImpactPos   = bestContact;
         return collided;
     }
 
@@ -410,10 +417,14 @@ public:
         feetPos.x += velocity.x * dt;
         feetPos.z += velocity.z * dt;
 
-        // Horizontal wall sliding using 3 body-height sphere slices against scene triangles
+        // Horizontal wall sliding using body-height sphere slices adapted to standing/crouching height
         if (!tris.empty() && m_gridW > 0)
         {
-            const float sliceHeights[3] = { 0.24f, 0.50f, 0.78f };
+            const float sliceHeights[3] = {
+                std::min(0.24f, height * 0.35f),
+                height * 0.55f,
+                std::max(0.30f, height - 0.16f)
+            };
             for (int iter = 0; iter < 4; ++iter)
             {
                 bool pushed = false;
