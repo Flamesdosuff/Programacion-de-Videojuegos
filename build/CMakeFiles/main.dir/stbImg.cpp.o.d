@@ -107,4 +107,5 @@ CMakeFiles/main.dir/stbImg.cpp.o: /Users/Teren/UASLP/PROG/stbImg.cpp \
   /Library/Developer/CommandLineTools/usr/lib/clang/14.0.0/include/emmintrin.h \
   /Library/Developer/CommandLineTools/usr/lib/clang/14.0.0/include/xmmintrin.h \
   /Library/Developer/CommandLineTools/usr/lib/clang/14.0.0/include/mmintrin.h \
-  /Library/Developer/CommandLineTools/usr/lib/clang/14.0.0/include/mm_malloc.h
+  /Library/Developer/CommandLineTools/usr/lib/clang/14.0.0/include/mm_malloc.h \
+  /Users/Teren/UASLP/PROG/include/stb_truetype.h

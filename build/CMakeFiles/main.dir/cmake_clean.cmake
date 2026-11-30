@@ -3,6 +3,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/main.dir/glad.c.o.d"
   "CMakeFiles/main.dir/main.cpp.o"
   "CMakeFiles/main.dir/main.cpp.o.d"
+  "CMakeFiles/main.dir/miniaudioImpl.cpp.o"
+  "CMakeFiles/main.dir/miniaudioImpl.cpp.o.d"
   "CMakeFiles/main.dir/stbImg.cpp.o"
   "CMakeFiles/main.dir/stbImg.cpp.o.d"
   "main"

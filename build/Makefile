@@ -177,6 +177,30 @@ main.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/main.dir/build.make CMakeFiles/main.dir/main.cpp.s
 .PHONY : main.cpp.s
 
+miniaudioImpl.o: miniaudioImpl.cpp.o
+.PHONY : miniaudioImpl.o
+
+# target to build an object file
+miniaudioImpl.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/main.dir/build.make CMakeFiles/main.dir/miniaudioImpl.cpp.o
+.PHONY : miniaudioImpl.cpp.o
+
+miniaudioImpl.i: miniaudioImpl.cpp.i
+.PHONY : miniaudioImpl.i
+
+# target to preprocess a source file
+miniaudioImpl.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/main.dir/build.make CMakeFiles/main.dir/miniaudioImpl.cpp.i
+.PHONY : miniaudioImpl.cpp.i
+
+miniaudioImpl.s: miniaudioImpl.cpp.s
+.PHONY : miniaudioImpl.s
+
+# target to generate assembly for a file
+miniaudioImpl.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/main.dir/build.make CMakeFiles/main.dir/miniaudioImpl.cpp.s
+.PHONY : miniaudioImpl.cpp.s
+
 stbImg.o: stbImg.cpp.o
 .PHONY : stbImg.o
 
@@ -216,6 +240,9 @@ help:
 	@echo "... main.o"
 	@echo "... main.i"
 	@echo "... main.s"
+	@echo "... miniaudioImpl.o"
+	@echo "... miniaudioImpl.i"
+	@echo "... miniaudioImpl.s"
 	@echo "... stbImg.o"
 	@echo "... stbImg.i"
 	@echo "... stbImg.s"

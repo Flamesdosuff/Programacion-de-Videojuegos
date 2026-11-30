@@ -16,5 +16,11 @@
   "command": "/usr/bin/c++ -DUSE_ASSIMP -I/Users/Teren/UASLP/PROG/include -I/opt/homebrew/include -F/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks -g -std=gnu++17 -o CMakeFiles/main.dir/stbImg.cpp.o -c /Users/Teren/UASLP/PROG/stbImg.cpp",
   "file": "/Users/Teren/UASLP/PROG/stbImg.cpp",
   "output": "CMakeFiles/main.dir/stbImg.cpp.o"
+},
+{
+  "directory": "/Users/Teren/UASLP/PROG/build",
+  "command": "/usr/bin/c++ -DUSE_ASSIMP -I/Users/Teren/UASLP/PROG/include -I/opt/homebrew/include -F/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks -g -std=gnu++17 -o CMakeFiles/main.dir/miniaudioImpl.cpp.o -c /Users/Teren/UASLP/PROG/miniaudioImpl.cpp",
+  "file": "/Users/Teren/UASLP/PROG/miniaudioImpl.cpp",
+  "output": "CMakeFiles/main.dir/miniaudioImpl.cpp.o"
 }
 ]

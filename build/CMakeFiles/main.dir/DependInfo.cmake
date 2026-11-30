@@ -10,6 +10,7 @@ set(CMAKE_DEPENDS_LANGUAGES
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "/Users/Teren/UASLP/PROG/glad.c" "CMakeFiles/main.dir/glad.c.o" "gcc" "CMakeFiles/main.dir/glad.c.o.d"
   "/Users/Teren/UASLP/PROG/main.cpp" "CMakeFiles/main.dir/main.cpp.o" "gcc" "CMakeFiles/main.dir/main.cpp.o.d"
+  "/Users/Teren/UASLP/PROG/miniaudioImpl.cpp" "CMakeFiles/main.dir/miniaudioImpl.cpp.o" "gcc" "CMakeFiles/main.dir/miniaudioImpl.cpp.o.d"
   "/Users/Teren/UASLP/PROG/stbImg.cpp" "CMakeFiles/main.dir/stbImg.cpp.o" "gcc" "CMakeFiles/main.dir/stbImg.cpp.o.d"
   )
 
